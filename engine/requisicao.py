@@ -67,6 +67,9 @@ class Requisicao:
             linhas.append(tc("req.prompt.extras", texto=self.diretrizes_extras.strip()))
         if self.profundidade != "medio":
             linhas.append(tc(f"req.prompt.profundidade.{self.profundidade}"))
+        # Os modelos Gemini 3+ ignoram a temperatura: a criatividade também vai como instrução
+        if self.criatividade in TEMPERATURAS:
+            linhas.append(tc(f"req.prompt.criatividade.{self.criatividade}"))
         if self.publico == "jogadores":
             linhas.append(tc("req.prompt.publico_jogadores"))
         if self.modo == "acrescentar" and self.tipo == "melhorar":

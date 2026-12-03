@@ -148,6 +148,8 @@
   "req.prompt.extras": "Diretrizes extras: {texto}",
   "req.prompt.profundidade.curto": "Seja breve: só o essencial, em poucas linhas por seção.",
   "req.prompt.profundidade.detalhado": "Seja detalhado: desenvolva cada seção com profundidade e exemplos.",
+  "req.prompt.criatividade.conservador": "Seja conservador: fique perto do que já existe no mundo e invente o mínimo possível.",
+  "req.prompt.criatividade.ousado": "Seja ousado: crie elementos novos e surpreendentes, desde que coerentes com o mundo.",
   "req.prompt.publico_jogadores": "O texto é para os JOGADORES: escreva só o que os personagens podem ver ou saber, sem revelar segredos.",
   "req.prompt.acrescentar": "NÃO reescreva o conteúdo existente: devolva APENAS o texto novo que será acrescentado ao fim do arquivo.",
   "req.prompt.nivel": "Calibre desafios, CDs e criaturas para um grupo de nível {nivel}.",
