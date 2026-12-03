@@ -19,6 +19,19 @@ class TesteDados(unittest.TestCase):
         self.assertIn("Usage", dados.rolar_dados("bananas"))
         usar_idioma("pt_br")
 
+    def test_rolagem_enorme_cabe_numa_mensagem_do_discord(self):
+        repetida = dados.rolar_dados("20#50d1000+50d1000")
+        self.assertLessEqual(len(repetida), 2000)
+        self.assertTrue(repetida.rstrip().endswith("`"))                 # a soma geral continua no fim
+        unica = dados.rolar_dados("50d1000+50d1000+50d1000 " + "motivo " * 300)
+        self.assertLessEqual(len(unica), 2000)
+        self.assertTrue(unica.startswith("`"))                           # o total continua no começo
+
+    def test_erro_inesperado_vai_para_o_log_sem_quebrar(self):
+        from unittest import mock
+        with mock.patch.object(dados, "avaliar_expressao_composta", side_effect=ValueError("x")):
+            self.assertIn("Uso", dados.rolar_dados("1d20"))               # antes: NameError (t sem import)
+
 
 class TesteRespostas(unittest.TestCase):
     def test_corte_de_frase_preserva_links_e_markdown(self):

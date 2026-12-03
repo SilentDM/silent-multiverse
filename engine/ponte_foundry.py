@@ -106,11 +106,12 @@ class _Pedido(BaseHTTPRequestHandler):
         return False
 
     def _corpo(self) -> dict:
-        tamanho = min(int(self.headers.get("Content-Length") or 0), TAMANHO_MAXIMO_PEDIDO)
         try:
-            return json.loads(self.rfile.read(tamanho) or b"{}")
-        except ValueError:
+            tamanho = max(0, min(int(self.headers.get("Content-Length") or 0), TAMANHO_MAXIMO_PEDIDO))
+            dados = json.loads(self.rfile.read(tamanho) or b"{}")
+        except ValueError:                 # Content-Length ou JSON inválidos
             return {}
+        return dados if isinstance(dados, dict) else {}
 
     # --- métodos ---
     def do_OPTIONS(self):

@@ -105,6 +105,9 @@ class TesteRequisicao(unittest.TestCase):
             self.assertIn(trecho, bloco)
         self.assertEqual(requisicao.nova("melhorar", self.alvo, criatividade="ousado").temperatura(0.4), 0.9)
         self.assertEqual(requisicao.nova("melhorar", self.alvo).temperatura(0.4), 0.4)
+        # Os modelos Gemini 3+ ignoram a temperatura: a criatividade também vai escrita no pedido
+        self.assertIn("ousado", requisicao.nova("melhorar", self.alvo, criatividade="ousado").bloco_prompt())
+        self.assertIn("conservador", requisicao.nova("melhorar", self.alvo, criatividade="conservador").bloco_prompt())
 
     def test_referencias_sugeridas(self):
         nomes = {p.split("\\")[-1].split("/")[-1]: motivo for p, motivo in requisicao.sugerir_referencias(self.alvo)}

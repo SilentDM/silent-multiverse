@@ -13,7 +13,15 @@ _api_lock = threading.Lock()
 DEFAULT_SYSTEM_INSTRUCTION = "You are a helpful assistant that explains things and creates what is requested."
 DEFAULT_TEMPERATURE = 0.6
 DEFAULT_CONTENTS = "Please repeat: I did not receive a correct prompt, your coding has failed somewhere."
-MAX_TOKENS = 20480
+# Inclui os tokens de raciocínio ("thinking") dos modelos atuais; cada modelo usa no máximo o próprio limite
+MAX_TOKENS = 32768
+# A versão 3 da biblioteca passou a usar a API "v1", sem cache de contexto nem os apelidos "-latest".
+# Fixar a v1beta mantém o programa igual em qualquer versão da biblioteca.
+API_VERSAO = "v1beta"
+# Sobrecarga do Google (503 "high demand"): o modelo fica de lado por pouco tempo, sem contar como falha
+DESCANSO_SOBRECARGA = 120
+# Modelo aposentado (404): fica de lado por 7 dias sem contar como falha; um teste que dê certo o traz de volta
+DESCANSO_INDISPONIVEL = 7 * 24 * 3600
 
 
 def get_gemini_client(timeout_seconds: Optional[int] = 90):
@@ -28,10 +36,10 @@ def get_gemini_client(timeout_seconds: Optional[int] = 90):
 
     if timeout_seconds is not None:
         # 90 segundos = 90_000 milissegundos
-        http_opts = types.HttpOptions(timeout=timeout_seconds * 1000)
+        http_opts = types.HttpOptions(api_version=API_VERSAO, timeout=timeout_seconds * 1000)
     else:
         # Padrão nativo do SDK / Google
-        http_opts = types.HttpOptions()
+        http_opts = types.HttpOptions(api_version=API_VERSAO)
 
     return genai.Client(api_key=api_key, http_options=http_opts)
 
@@ -44,6 +52,22 @@ def _is_rate_limit_error(e: Exception) -> bool:
         kw in err_str
         for kw in ["429", "resource_exhausted", "quota", "rate limit", "too many requests"]
     )
+
+
+def _is_indisponivel(e: Exception) -> bool:
+    """404: o modelo saiu do ar ou não está mais disponível para esta conta ('no longer available to new users')."""
+    if isinstance(e, errors.APIError) and getattr(e, "code", None) == 404:
+        return True
+    texto = str(e).lower()
+    return "404 not_found" in texto or "no longer available" in texto
+
+
+def _is_sobrecarga(e: Exception) -> bool:
+    """503 do Google: o modelo está com muita procura agora (passa sozinho; não é defeito do modelo)."""
+    if isinstance(e, errors.APIError) and getattr(e, "code", None) == 503:
+        return True
+    texto = str(e).lower()
+    return any(kw in texto for kw in ("503 unavailable", "overloaded", "high demand"))
 
 def _segundos_do_erro(e: Exception) -> Optional[float]:
     """O retryDelay que a API manda junto com o 429 (ex.: 'retryDelay': '37s'), ou None."""
@@ -109,12 +133,23 @@ def _criterio_ordenacao_eficiencia(m: dict):
     # -score_qualidade -> decrescente (desempate pela capacidade do modelo)
     return (-taxa_sucesso, tempo_resposta, -score_qualidade)
 
+def _nome_curto(model_name: str) -> str:
+    return model_name.lower().split("/")[-1]
+
+
 def _modelo_eh_invalido_para_lore(model_name: str, max_input: int, supported_methods: list = None) -> bool:
-    """Verifica se o modelo deve ser imediatamente ignorado."""
-    name = model_name.lower()
+    """
+    Verifica se o modelo deve ser imediatamente ignorado. Só ficam os modelos de texto Gemini/Gemma:
+    imagem, música, áudio, voz, vídeo, robótica, agentes (computer use, deep research) etc. ficam de fora.
+    supported_methods None = não informado; lista sem generateContent = não serve.
+    """
+    name = _nome_curto(model_name)
+    if not name.startswith(("gemini-", "gemma-")):
+        return True
     termos_proibidos = [
-        "embedding", "robotics", "aqa", "realtime", "tts", "stt",
-        "vision", "imagen", "audio", "medlm", "imagen", "veo", "transcribe"
+        "embedding", "robotics", "aqa", "realtime", "tts", "stt", "vision", "imagen", "image", "audio",
+        "medlm", "veo", "transcribe", "live", "omni", "computer-use", "customtools", "deep-research",
+        "decision", "lyria", "genie",
     ]
     if any(t in name for t in termos_proibidos):
         return True
@@ -125,17 +160,36 @@ def _modelo_eh_invalido_para_lore(model_name: str, max_input: int, supported_met
     if max_input > 0 and max_input < 64_000:
         return True
 
-    if supported_methods and "generateContent" not in supported_methods:
+    if supported_methods is not None and "generateContent" not in supported_methods:
         return True
 
     return False
+
+
+def _versao_do_modelo(model_name: str) -> Optional[float]:
+    """'models/gemini-3.8-flash' -> 3.8; 'gemini-4-hydrogen' -> 4.0; apelidos (-latest) e Gemma -> None."""
+    achado = re.match(r"gemini-(\d+(?:\.\d+)?)", _nome_curto(model_name))
+    return float(achado.group(1)) if achado else None
+
+
+def _aceita_temperatura(model_name: str) -> bool:
+    """
+    A partir da geração 3 o Google ignora temperature/top_p/top_k e avisa que modelos futuros vão recusá-los
+    (erro 400). Só os modelos antigos (e o Gemma) recebem a temperatura; os apelidos -latest já apontam para a 3+.
+    """
+    name = _nome_curto(model_name)
+    if name.startswith("gemma-"):
+        return True
+    versao = _versao_do_modelo(name)
+    return versao is not None and versao < 3
+
 
 def _calcular_score_modelo(model_name: str, max_input_tokens: int, max_output_tokens: int = 0) -> int:
     """
     Pontuação técnica baseada nas necessidades reais de Worldbuilding:
     Profundidade narrativa, coerência lógica e capacidade de contexto.
     """
-    name = model_name.lower()
+    name = _nome_curto(model_name)
     score = 0
 
     # --- 1. CAPACIDADE DE CONTEXTO (MUNDO GIGANTE) ---
@@ -158,22 +212,17 @@ def _calcular_score_modelo(model_name: str, max_input_tokens: int, max_output_to
     # Modelos "Pro" entendem sutileza, subtexto e motivações psicológicas de NPCs
     if "pro" in name:
         score += 5000
-
-    # Modelos "Thinking" ou com raciocínio dedicado são perfeitos para auditar consistência
-    if "thinking" in name or "reasoning" in name:
-        score += 4500
-
-    # Modelos Flash normais são excelentes para tarefas rápidas de preenchimento
-    elif "flash" in name:
+    # Flash (e os Gemini 4, que não trazem a família no nome) são excelentes para o dia a dia
+    elif "flash" in name or (name.startswith("gemini-") and _versao_do_modelo(name) is not None):
         score += 2500
+    # A versão "lite" é mais rápida, mas mais simples
+    if "lite" in name:
+        score -= 1500
 
-    # Versões geracionais mais novas (prioriza 2.5 > 2.0 > 1.5)
-    if "2.5" in name:
-        score += 2000
-    elif "2.0" in name:
-        score += 1200
-    elif "1.5" in name:
-        score += 600
+    # --- 4. GERAÇÃO: quanto mais nova, melhor (2.5 -> +2500, 3.8 -> +3800, 4 -> +4000) ---
+    versao = _versao_do_modelo(name)
+    if versao is not None:
+        score += int(versao * 1000)
 
     # Preferência por versões estáveis e oficiais sobre previews instáveis
     if "preview" in name or "exp" in name:
@@ -202,7 +251,11 @@ def findmodel(file_path=pu.log_path("models.json"), forcar: bool = False):
     if file_path.exists():
         is_older_than_7_days = (time.time() - os.path.getmtime(file_path)) > (7 * 24 * 60 * 60)
 
-    if not forcar and not is_older_than_7_days and not is_empty:
+    # Lista feita por uma versão antiga do programa (com modelos de imagem, música etc.) é refeita na hora
+    lista_antiga = any(_modelo_eh_invalido_para_lore(m.get("name", ""), int(m.get("maxinputtokens") or 0))
+                       for m in (data or []) if isinstance(m, dict))
+
+    if not forcar and not is_older_than_7_days and not is_empty and not lista_antiga:
         print(t("gemini.log_modelos_ok"))
         return
 
@@ -219,7 +272,9 @@ def findmodel(file_path=pu.log_path("models.json"), forcar: bool = False):
         model_name = model.name
         max_input = getattr(model, 'input_token_limit', 0) or 0
         max_output = getattr(model, 'output_token_limit', 0) or 0
-        supported_actions = getattr(model, 'supported_actions', []) or getattr(model, 'supported_generation_methods', [])
+        supported_actions = getattr(model, 'supported_actions', None)
+        if supported_actions is None:
+            supported_actions = getattr(model, 'supported_generation_methods', None)
 
         if _modelo_eh_invalido_para_lore(model_name, max_input, supported_actions):
             continue
@@ -230,6 +285,8 @@ def findmodel(file_path=pu.log_path("models.json"), forcar: bool = False):
             "maxinputtokens": max_input,
             "maxoutputtokens": max_output,
             "quality_score": _calcular_score_modelo(model_name, max_input, max_output),
+            # Os Gemini 4, por exemplo, só têm cache implícito: não adianta tentar o cache explícito com eles
+            "suporta_cache": "createCachedContent" in (supported_actions or []),
             "responsetime": None,
             "attempts": 0,
             "success": 0,
@@ -296,6 +353,39 @@ def improvemodel(model, success, response_time=None, descanso_ate=None):
 TESTE_MODELO = "Escreva uma frase de fantasia sombria sobre o [[Reino de Valia]]. Responda apenas a frase."
 
 
+def _config_basica() -> types.GenerateContentConfig:
+    """O programa não usa funções (function calling): desligar a chamada automática evita um aviso da biblioteca."""
+    return types.GenerateContentConfig(automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True))
+
+
+def _ajustar_config_ao_modelo(config: types.GenerateContentConfig, modelo: dict) -> types.GenerateContentConfig:
+    """Cópia da configuração do pedido com o que cada modelo aceita: temperatura e limite de saída."""
+    config = config.model_copy(deep=True)
+    config.automatic_function_calling = types.AutomaticFunctionCallingConfig(disable=True)
+    if not _aceita_temperatura(modelo["name"]):
+        config.temperature = None
+        config.top_p = None
+        config.top_k = None
+    limite = int(modelo.get("maxoutputtokens") or 0)
+    if limite and config.max_output_tokens and config.max_output_tokens > limite:
+        config.max_output_tokens = limite
+    return config
+
+
+def _motivo_resposta_vazia(resposta) -> str:
+    """Por que o modelo não devolveu texto (bloqueio, limite de tokens...), para o Log."""
+    try:
+        bloqueio = getattr(getattr(resposta, "prompt_feedback", None), "block_reason", None)
+        if bloqueio:
+            return str(bloqueio)
+        candidatos = getattr(resposta, "candidates", None) or []
+        if candidatos and getattr(candidatos[0], "finish_reason", None):
+            return str(candidatos[0].finish_reason)
+    except Exception:
+        pass
+    return "?"
+
+
 def testar_modelo(model_name: str) -> dict:
     """
     Manda uma única mensagem curta para um modelo (botão Testar do cartão) e registra o resultado como um uso real.
@@ -306,15 +396,20 @@ def testar_modelo(model_name: str) -> dict:
         raise ValueError(t("gemini.log_sem_chave_ranking"))
     inicio = time.time()
     try:
-        resposta = client.models.generate_content(model=model_name, contents=TESTE_MODELO)
+        resposta = client.models.generate_content(model=model_name, contents=TESTE_MODELO, config=_config_basica())
         tempo = round(time.time() - inicio, 4)
         ok = bool((resposta.text or "").strip())
         improvemodel(model_name, ok, tempo)
         return {"ok": ok, "tempo": tempo, "erro": None if ok else t("gemini.teste_vazio"), "descanso_ate": None}
     except Exception as e:
         tempo = round(time.time() - inicio, 4)
-        if _is_rate_limit_error(e):
-            descanso = descanso_do_erro(e)
+        if _is_rate_limit_error(e) or _is_sobrecarga(e) or _is_indisponivel(e):
+            if _is_rate_limit_error(e):
+                descanso = descanso_do_erro(e)
+            elif _is_sobrecarga(e):
+                descanso = time.time() + DESCANSO_SOBRECARGA
+            else:
+                descanso = time.time() + DESCANSO_INDISPONIVEL
             improvemodel(model_name, False, descanso_ate=descanso)
             return {"ok": False, "tempo": tempo, "erro": str(e), "descanso_ate": descanso}
         improvemodel(model_name, False, tempo)
@@ -358,13 +453,17 @@ def generate_content_with_fallback(contents: Any, config: types.GenerateContentC
     if not data:
         raise ValueError("models.json está vazio ou indisponível")
 
+    # Uma lista antiga pode ter modelos que não servem para texto (imagem, música...): ficam de fora
+    data = [m for m in data if isinstance(m, dict) and m.get("name")
+            and not _modelo_eh_invalido_para_lore(m["name"], int(m.get("maxinputtokens") or 0))]
+
     # Modelos sem cota ficam para o fim: só são tentados se todos os outros falharem
     agora = time.time()
     data = [m for m in data if not modelo_descansando(m, agora)] + [m for m in data if modelo_descansando(m, agora)]
 
     for model in data:
         model_name = model["name"]
-        config_to_use = config.model_copy(deep=True)
+        config_to_use = _ajustar_config_ao_modelo(config, model)
         contents_to_use = contents
 
         if config_to_use.cached_content and cache_model and cache_model != model_name:
@@ -394,9 +493,13 @@ def generate_content_with_fallback(contents: Any, config: types.GenerateContentC
                 config=config_to_use
             )
             response_time = round(time.time() - start_time, 4)
-            improvemodel(model_name, True, response_time)
             if response and response.text:
+                improvemodel(model_name, True, response_time)
                 return response
+            # Resposta sem texto (bloqueio de segurança, tokens esgotados no raciocínio...) não é sucesso
+            improvemodel(model_name, False, response_time)
+            print(t("gemini.log_resposta_vazia", modelo=model_name, motivo=_motivo_resposta_vazia(response)))
+            continue
 
         except Exception as e:
             response_time = round(time.time() - start_time, 4)
@@ -406,6 +509,14 @@ def generate_content_with_fallback(contents: Any, config: types.GenerateContentC
                 improvemodel(model_name, False, descanso_ate=descanso)
                 print(t("gemini.log_rate_limit", modelo=model_name,
                         hora=time.strftime("%d/%m %H:%M", time.localtime(descanso))))
+                continue
+            if _is_sobrecarga(e):
+                improvemodel(model_name, False, descanso_ate=time.time() + DESCANSO_SOBRECARGA)
+                print(t("gemini.log_sobrecarga", modelo=model_name))
+                continue
+            if _is_indisponivel(e):
+                improvemodel(model_name, False, descanso_ate=time.time() + DESCANSO_INDISPONIVEL)
+                print(t("gemini.log_indisponivel", modelo=model_name))
                 continue
             improvemodel(model_name, False, response_time)
 

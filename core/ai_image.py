@@ -19,7 +19,7 @@ def obter_cliente_gemini():
     api_key = os.getenv("GOOGLE_API_KEY", "").strip()
     if not api_key:
         return None
-    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=60_000))
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(api_version="v1beta", timeout=60_000))
 
 
 def _gerar_via_gemini(prompt: str) -> Path:
