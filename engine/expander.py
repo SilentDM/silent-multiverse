@@ -17,6 +17,8 @@ from core.prompts import carregar_prompt
 from engine.historico import arquivar_versao_para_historico, obter_proximo_caminho_historico  # noqa: F401 (usados por outros módulos)
 
 ARQUIVOS_EM_PROCESSAMENTO = set()
+# O texto revisado nunca deveria encolher tanto; se encolher, a IA devolveu um parecer no lugar do documento
+PROPORCAO_MINIMA_REVISAO = 0.5
 
 
 class RevisaoLore(BaseModel):
@@ -169,7 +171,12 @@ def processar_arquivo_unico(path):
                 ev.log(t("expander.log_parecer", nome=arquivo.name,
                          status=t("expander.aprovado") if revisao_obj.aprovado else t("expander.corrigido"),
                          critica=revisao_obj.critica))
-                if revisao_obj.texto_final and len(revisao_obj.texto_final.strip()) > 50:
+                texto_revisado = (revisao_obj.texto_final or "").strip()
+                if len(texto_revisado) > 50 and len(texto_revisado) < PROPORCAO_MINIMA_REVISAO * len(texto_bruto_limpo):
+                    # Muito mais curto que o texto escrito: é um parecer ("revisei o arquivo..."), não o documento
+                    ev.log(t("expander.log_revisao_curta", nome=arquivo.name))
+                    conteudo_salvar = texto_bruto_limpo
+                elif len(texto_revisado) > 50:
                     conteudo_salvar = remover_markdown_fences(revisao_obj.texto_final)
                 else:
                     ev.log(t("expander.log_revisao_vazia"))

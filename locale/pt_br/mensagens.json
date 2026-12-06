@@ -55,6 +55,7 @@
   "expander.aprovado": "APROVADO",
   "expander.corrigido": "CORRIGIDO COM ALTERAÇÕES",
   "expander.log_revisao_vazia": "⚠️ Revisor retornou texto vazio ou inválido. Usando o texto da primeira etapa.",
+  "expander.log_revisao_curta": "⚠️ A revisão de {nome} veio muito mais curta que o texto (parecida com um parecer, não com o documento). Gravando o texto escrito, sem a revisão.",
   "expander.log_revisao_falhou": "⚠️ Falha na revisão ({erro}). Usando o texto gerado como fallback seguro.",
   "expander.log_atualizado": "✅ Arquivo atualizado com sucesso: {nome}",
   "expander.log_erro": "❌ Erro ao processar {nome}: {erro}",

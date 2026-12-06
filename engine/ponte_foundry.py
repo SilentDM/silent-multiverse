@@ -17,6 +17,8 @@ import json
 import mimetypes
 import re
 import secrets
+import socket
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -174,17 +176,31 @@ class _Pedido(BaseHTTPRequestHandler):
         self.wfile.write(dados)
 
 
+class _Servidor(ThreadingHTTPServer):
+    """
+    No Windows, o SO_REUSEADDR padrão deixa um segundo programa ocupar a mesma porta sem erro (os pedidos caem
+    num dos dois, com o token errado). Aqui a porta é exclusiva: ocupada = aviso no Log.
+    """
+    daemon_threads = True
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self):
+        if sys.platform == "win32" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def iniciar(porta_escolhida: int = None) -> bool:
-    """Liga a ponte (se ainda não estiver ligada). Devolve False se a porta estiver ocupada."""
+    """Liga a ponte (se ainda não estiver ligada). Devolve False se a porta estiver ocupada. 0 = qualquer porta livre."""
     if ativa():
         return True
-    porta_escolhida = porta_escolhida or porta()
+    if porta_escolhida is None:
+        porta_escolhida = porta()
     try:
-        servidor = ThreadingHTTPServer(("127.0.0.1", porta_escolhida), _Pedido)
+        servidor = _Servidor(("127.0.0.1", porta_escolhida), _Pedido)
     except OSError as e:
         ev.log(t("foundry.log_porta_ocupada", porta=porta_escolhida, erro=e))
         return False
-    servidor.daemon_threads = True
     thread = threading.Thread(target=servidor.serve_forever, daemon=True, name="ponte-foundry")
     thread.start()
     _estado.update(servidor=servidor, thread=thread)

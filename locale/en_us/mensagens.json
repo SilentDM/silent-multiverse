@@ -55,6 +55,7 @@
   "expander.aprovado": "APPROVED",
   "expander.corrigido": "CORRECTED WITH CHANGES",
   "expander.log_revisao_vazia": "⚠️ The reviewer returned empty or invalid text. Using the first-pass text.",
+  "expander.log_revisao_curta": "⚠️ The review of {nome} came back much shorter than the text (it looks like a review note, not the document). Saving the written text without the review.",
   "expander.log_revisao_falhou": "⚠️ Review failed ({erro}). Using the generated text as a safe fallback.",
   "expander.log_atualizado": "✅ File updated: {nome}",
   "expander.log_erro": "❌ Error processing {nome}: {erro}",
