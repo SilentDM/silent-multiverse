@@ -303,6 +303,11 @@ class PaginaOpcoes(PaginaBase):
     # ------------------------------------------------------------------
     def _montar_discord(self):
         coluna = self._nova_coluna("discord")
+        secao = coluna.nova_secao(t("options.discord_bot_titulo"), t("options.discord_bot_texto"))
+        self.var_bot = tk.BooleanVar(value=discord_runner.ligado())
+        ttk.Checkbutton(secao, text=t("options.discord_bot_ligado"), variable=self.var_bot,
+                        command=self._ligar_bot).pack(anchor=tk.W, padx=12, pady=(10, 12))
+
         secao = coluna.nova_secao(t("options.discord_conta_titulo"), t("options.discord_conta_dica"))
         self._rotulo(secao, t("options.cred_discord"), negrito=True)
         self._entrada_salva(secao, "DISCORD_TOKEN", cfg.credencial_para_edicao("DISCORD_TOKEN"),
@@ -518,6 +523,16 @@ class PaginaOpcoes(PaginaBase):
             dados["discord_cooldown_seconds"] = int(cooldown)
         cfg.salvar_configuracao_discord(self.servidor, dados)
         self._salvo()
+
+    def _ligar_bot(self):
+        ativo = bool(self.var_bot.get())
+        tarefas.executar_em_segundo_plano(discord_runner.definir_ligado, ativo)   # desconectar leva alguns segundos
+        if not ativo:
+            self.app.toast(t("options.toast_bot_desligado"))
+        elif discord_runner.token_configurado():
+            self.app.toast(t("options.toast_bot_ligando"))
+        else:
+            self.app.toast(t("options.toast_bot_sem_token"))
 
     def _sincronizar(self):
         iniciou = discord_runner.sincronizar_canais(

@@ -18,6 +18,7 @@
   "acoes.log_projeto_trocado": "Project switched to: {caminho}",
   "discord.log_iniciando": "Starting the Discord bot in the background...",
   "discord.log_online": "Discord bot connected.",
+  "discord.log_desligado": "⏸️ Discord bot turned off in Options: nobody gets answers until you turn it back on.",
   "discord.log_erro": "Discord exception: {erro}",
   "discord.log_erro_encerrar": "Error while stopping Discord: {erro}",
   "discord.log_erro_sync": "Error syncing with Discord: {erro}",

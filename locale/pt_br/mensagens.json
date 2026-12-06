@@ -18,6 +18,7 @@
   "acoes.log_projeto_trocado": "Projeto alternado para: {caminho}",
   "discord.log_iniciando": "Iniciando bot do Discord em segundo plano...",
   "discord.log_online": "Bot do Discord conectado.",
+  "discord.log_desligado": "⏸️ Bot do Discord desligado nas Opções: ninguém recebe respostas até você ligar de novo.",
   "discord.log_erro": "Exceção no Discord: {erro}",
   "discord.log_erro_encerrar": "Erro ao encerrar o Discord: {erro}",
   "discord.log_erro_sync": "Erro na sincronização com o Discord: {erro}",

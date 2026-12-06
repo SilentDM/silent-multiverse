@@ -234,6 +234,7 @@ Options has four tabs. Everything saves by itself; a "✓ Saved" at the top conf
 - In OAuth2 → URL Generator: check "bot"; permissions: View Channels, Send Messages, Embed Links, Read Message History. Open the generated link to invite the bot to your server.
 - In the program: Options → Discord → paste the token in "Discord Bot Token" (it saves by itself). Restart the program to connect.
 - GM Discord IDs: in Discord, enable Developer Mode (Settings → Advanced), right-click your name → Copy User ID. Users in this list always get GM answers.
+- Turning it on and off: Options → Discord → "Bot on". When off, the bot leaves Discord (shows as offline) and nobody gets answers: useful while you edit the Lore. The choice stays saved until you turn it back on; no need to restart the program.
 ## Configuring per server
 - Choose the server (or Global Default) at the top of the Discord box. Servers appear after the bot connects.
 - Trigger (Prefix): how players call the bot, e.g. !silent.

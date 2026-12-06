@@ -25,6 +25,7 @@ DEFAULT_SETTINGS = {
     "idioma": "pt_br",                 # Idioma da interface e das chamadas de IA (pt_br | en_us)
     "auto_expander": False,
     "verificar_atualizacoes": True,    # Procura versão nova no GitHub ao abrir o programa
+    "discord_bot_ligado": True,        # O bot do Discord responde enquanto o programa está aberto (Opções → Discord)
     "wb_allow_create_folder": True,
     "wb_allow_create_file": True,
     "wb_allow_improve_file": True,

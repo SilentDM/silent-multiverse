@@ -127,6 +127,22 @@ class TesteInterface(unittest.TestCase):
             fechar(root)
             homebrew.desativar_fonte("creature/Dragonix; Monster Manual Expanded.json")
 
+    def test_botao_liga_desliga_do_bot(self):
+        import bot.runner as runner
+        root, janela = self._montar("pt_br")
+        try:
+            opcoes = janela.paginas["options"]
+            self.assertTrue(opcoes.var_bot.get())                                 # padrão: ligado
+            with mock.patch.object(runner, "definir_ligado") as definir, \
+                    mock.patch("core.tarefas.executar_em_segundo_plano", side_effect=lambda f, *a: f(*a)):
+                opcoes.var_bot.set(False)
+                opcoes._ligar_bot()
+                definir.assert_called_once_with(False)
+            janela._estado_discord(runner.DESLIGADO)
+            self.assertEqual(janela.lbl_discord.cget("text"), "Discord: Desligado")
+        finally:
+            fechar(root)
+
     def test_opcao_de_tirar_rascunho_so_para_rascunhos(self):
         (self.raiz_projeto / "Rascunho.md").write_text("---\nstatus: rascunho\n---\n# R", encoding="utf-8")
         root, janela = self._montar("pt_br")
