@@ -233,6 +233,7 @@ As Opções têm quatro abas. Tudo salva sozinho; um "✓ Salvo" no topo confirm
 - Em OAuth2 → URL Generator: marque "bot"; permissões: View Channels, Send Messages, Embed Links, Read Message History. Abra o link gerado para convidar o bot ao seu servidor.
 - No programa: Opções → Discord → cole o token em "Token do Bot do Discord" (é salvo sozinho). Reinicie o programa para conectar.
 - IDs de Mestre no Discord: no Discord, ative o Modo Desenvolvedor (Configurações → Avançado), clique com o botão direito no seu nome → Copiar ID do usuário. Quem estiver nessa lista sempre recebe respostas de Mestre.
+- Ligar e desligar: Opções → Discord → "Bot ligado". Desligado, o bot sai do Discord (aparece offline) e ninguém recebe respostas: útil enquanto você mexe no Lore. A escolha fica salva até você ligar de novo; não precisa reiniciar o programa.
 ## Configurando por servidor
 - Escolha o servidor (ou o Padrão Geral) no topo da caixa do Discord. Os servidores aparecem depois que o bot conecta.
 - Gatilho (Prefixo): como os jogadores chamam o bot, ex.: !silent.

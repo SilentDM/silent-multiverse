@@ -334,7 +334,8 @@ class SilentApp:
         self.root.bind_all("<MouseWheel>", self._roda_do_mouse)
 
     def _estado_discord(self, estado):
-        cores = {"online": tema.VERDE, "erro": tema.VERMELHO, "desativado": tema.SUAVE, "conectando": tema.AMARELO}
+        cores = {"online": tema.VERDE, "erro": tema.VERMELHO, "desativado": tema.SUAVE, "desligado": tema.SUAVE,
+                 "conectando": tema.AMARELO}
         self.lbl_discord.config(text=t(f"discord.estado.{estado}"), fg=cores.get(estado, tema.TEXTO))
 
     def _atualizacao_disponivel(self, nova):
