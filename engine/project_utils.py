@@ -533,6 +533,26 @@ def avaliar_conteudo_para_contexto(content: str, is_dm: bool = True, termos_secr
 def formatar_bloco_contexto(nome_arquivo: str, conteudo_filtrado: str) -> str:
     return f"\n==== {nome_arquivo} ====\n{conteudo_filtrado}\n"
 
+def nomes_ocultos_para_jogadores(termos_secretos=None, root=None) -> list:
+    """Nomes (sem .md) dos arquivos do projeto que os jogadores não podem ver: o próprio nome já seria um spoiler."""
+    raiz = Path(root if root is not None else CAMINHO_PROJETO)
+    if not raiz.exists():
+        return []
+    termos = termos_secretos if termos_secretos is not None else sf.obter_termos_secretos_configurados()
+    _, visiveis = listar_itens_visiveis(is_dm=False, termos_secretos=termos, root=raiz)
+    visiveis = set(visiveis)
+    return sorted({p.stem for p in raiz.rglob("*.md") if not arquivo_em_pasta_ignorada(p.relative_to(raiz))
+                   and p not in visiveis})
+
+
+def termos_de_referencia(nomes) -> list:
+    """Formas de citar um arquivo ([[Nome]], [[Nome|...]], [[Nome#...]], Nome.md), para o filtro de segredos."""
+    termos = []
+    for nome in nomes:
+        termos += [f"[[{nome}]]", f"[[{nome}|", f"[[{nome}#", f"{nome}.md"]
+    return termos
+
+
 def carregar_projeto(is_dm: bool = True):
     caminho = Path(CAMINHO_PROJETO)
     if not caminho.exists():
@@ -541,6 +561,10 @@ def carregar_projeto(is_dm: bool = True):
 
     conteudo_total = []
     termos = None if is_dm else sf.obter_termos_secretos_configurados()
+    if termos is not None:
+        # Um texto público que cita um arquivo secreto (ex.: [[Roteiro e Segredos]]) revelaria o nome dele:
+        # o parágrafo com a citação sai do contexto dos jogadores, como os que citam um termo secreto
+        termos = termos + termos_de_referencia(nomes_ocultos_para_jogadores(termos))
 
     # Itera diretamente sobre todos os .md canônicos do cofre
     for f_path in sorted(caminho.rglob("*.md")):

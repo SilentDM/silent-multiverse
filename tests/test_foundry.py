@@ -143,6 +143,20 @@ class TestePonte(unittest.TestCase):
         self.assertEqual(resposta.status, 200)
         self.assertEqual(json.loads(dados)["nome"], "Borin")
 
+    def test_porta_ocupada_por_outro_programa_avisa(self):
+        self.assertNotEqual(self.porta, ponte.PORTA_PADRAO)                  # 0 = qualquer porta livre, não a padrão
+        import socket
+        outro = socket.socket()
+        outro.bind(("127.0.0.1", 0))
+        outro.listen(1)
+        try:
+            ponte.parar()
+            self.assertFalse(ponte.iniciar(porta_escolhida=outro.getsockname()[1]))   # antes: "ligava" sem erro
+            self.assertFalse(ponte.ativa())
+        finally:
+            outro.close()
+            ponte.iniciar(porta_escolhida=0)
+
     def test_origem_de_fora_nao_recebe_cors(self):
         resposta, _ = self._pedido("GET", "/status", origem="https://site-qualquer.com")
         self.assertIsNone(resposta.getheader("Access-Control-Allow-Origin"))

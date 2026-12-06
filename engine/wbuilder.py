@@ -321,7 +321,8 @@ def _validar_item(item: dict, caminhos_criados: set):
     destino = resolver_caminho(item["path"])
     if item["type"] != "CreateFolder":
         destino = _com_md(destino)
-    if not destino.is_relative_to(raiz) or destino == raiz:
+    # Fora do projeto, ou numa pasta que o programa ignora (.obsidian, .git, .trash...): a IA não escreve lá
+    if not destino.is_relative_to(raiz) or destino == raiz or pu.arquivo_em_pasta_ignorada(destino.relative_to(raiz)):
         item.update(ativo=False, aviso=t("wb.aviso.fora_do_projeto"))
         return
     item["path"] = caminho_relativo(destino)

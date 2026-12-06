@@ -1,5 +1,6 @@
 # bot/bot_actions.py
 import asyncio
+import re
 
 import discord
 
@@ -56,10 +57,42 @@ def dividir_em_chunks_limpos(texto: str, max_chars: int = 1900) -> list[str]:
     return chunks
 
 
+# Links de Markdown que não apontam para a web (ex.: "🔗 [Capital.md](Capital.md)"), em sequência ou separados por vírgula
+_LINK_LOCAL = re.compile(r"(?:[ \t]*,?[ \t]*🔗?[ \t]*\[[^\]\n]*\]\((?!https?://)[^)\n]*\))+")
+_WIKILINK = re.compile(r"\[\[([^\]|#\n]+)(?:#[^\]|\n]*)?(?:\|([^\]\n]+))?\]\]")
+
+
+def limpar_referencias_a_arquivos(texto: str, ocultos=()) -> str:
+    """
+    O que vai para o Discord nunca cita arquivos do projeto: tira links para arquivos, troca [[Nome]] por Nome,
+    tira o ".md" dos nomes e apaga de vez as citações a arquivos que os jogadores não podem ver ('ocultos').
+    Rede de segurança: as instruções já pedem isso, mas um modelo pode desobedecer.
+    """
+    if not texto:
+        return texto or ""
+    texto = _LINK_LOCAL.sub("", texto)
+    for nome in sorted(set(ocultos), key=len, reverse=True):
+        nome_re = re.escape(nome)
+        texto = re.sub(r"\[\[\s*" + nome_re + r"\s*(?:[#|][^\]\n]*)?\]\]", "", texto, flags=re.IGNORECASE)
+        texto = re.sub(r"[ \t]*\(?\b" + nome_re + r"\.md\b\)?", "", texto, flags=re.IGNORECASE)
+    texto = _WIKILINK.sub(lambda m: (m.group(2) or m.group(1)).strip(), texto)
+    texto = re.sub(r"(?<!/)\b([^\s/\\()\[\]]+)\.md\b", r"\1", texto)       # Capital_Zephyrus.md -> Capital_Zephyrus
+    texto = re.sub(r"[ \t]+([.,;:!?])", r"\1", texto)
+    texto = re.sub(r"[ \t]{2,}", " ", texto)
+    texto = re.sub(r"\(\s*\)", "", texto)
+    return texto.strip()
+
+
+def _referencias_ocultas(eh_mestre: bool) -> list:
+    return [] if eh_mestre else pu.nomes_ocultos_para_jogadores()
+
+
 async def processar_mensagem_ia(prompt: str, eh_mestre: bool, user_name: str, guild_id: str, guild_name: str, userid: str) -> str:
     extra = pu.detectar_intencao(prompt)
     conhecimento_discord = pu.carregar_conhecimento_discord(guild_id=guild_id)
-    memorias = memory.carregar_memorias(guild_id, guild_name, userid, user_name)
+    ocultos = await asyncio.to_thread(_referencias_ocultas, eh_mestre)
+    # Respostas antigas guardadas na memória podem ter nomes de arquivos: limpas antes de voltar para a IA
+    memorias = limpar_referencias_a_arquivos(memory.carregar_memorias(guild_id, guild_name, userid, user_name), ocultos)
 
     blocos = []
     if conhecimento_discord:
@@ -83,7 +116,7 @@ async def processar_mensagem_ia(prompt: str, eh_mestre: bool, user_name: str, gu
         resposta = tc("bot.resposta_erro")
 
     if resposta:
-        resposta = memory.trim_incomplete_sentences(resposta)
+        resposta = memory.trim_incomplete_sentences(limpar_referencias_a_arquivos(resposta, ocultos))
         # Em thread separada: pode chamar a IA para resumir e não pode travar o event loop do Discord
         await asyncio.to_thread(memory.salvar_memoria, guild_id, guild_name, userid, user_name, prompt, resposta)
     return resposta or ""

@@ -133,8 +133,13 @@ def analisar_projeto() -> AnaliseProjeto:
 # LIMITES E CONTAGEM EXATA POR PROVEDOR
 # ----------------------------------------------------------------------
 def _primeiro_modelo_gemini() -> Optional[dict]:
-    data = pu.ler_json_seguro(pu.log_path("models.json"), pu.LOCK_MODELS, padrao=[])
-    return data[0] if data else None
+    """O primeiro modelo da lista que está em uso agora (pula os sem cota, aposentados e os que não são de texto)."""
+    import core.ai_gemini as ag
+    data = [m for m in pu.ler_json_seguro(pu.log_path("models.json"), pu.LOCK_MODELS, padrao=[])
+            if isinstance(m, dict) and m.get("name")
+            and not ag._modelo_eh_invalido_para_lore(m["name"], int(m.get("maxinputtokens") or 0))]
+    em_uso = [m for m in data if not ag.modelo_descansando(m)]
+    return (em_uso or data or [None])[0]
 
 
 def obter_limite_contexto_local() -> tuple[int, str]:

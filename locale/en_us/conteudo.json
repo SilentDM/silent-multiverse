@@ -148,6 +148,8 @@
   "req.prompt.extras": "Extra guidelines: {texto}",
   "req.prompt.profundidade.curto": "Be brief: only the essentials, a few lines per section.",
   "req.prompt.profundidade.detalhado": "Be detailed: develop each section in depth, with examples.",
+  "req.prompt.criatividade.conservador": "Be conservative: stay close to what already exists in the world and invent as little as possible.",
+  "req.prompt.criatividade.ousado": "Be bold: create new and surprising elements, as long as they fit the world.",
   "req.prompt.publico_jogadores": "The text is for the PLAYERS: write only what the characters can see or know, without revealing secrets.",
   "req.prompt.acrescentar": "DO NOT rewrite the existing content: return ONLY the new text that will be appended to the end of the file.",
   "req.prompt.nivel": "Calibrate challenges, DCs and creatures for a level {nivel} party.",

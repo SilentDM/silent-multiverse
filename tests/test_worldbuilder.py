@@ -121,6 +121,12 @@ class TesteWorldBuilder(unittest.TestCase):
         self.assertFalse(self._item(itens, "Nao Existe.md")["ativo"])
         self.assertTrue(self._item(itens, "Reinos/Vog'Mur.md", "GenerateLoreChecks")["ativo"])  # criado antes no plano
 
+    def test_pastas_ignoradas_ficam_fora_do_plano(self):
+        self._canon_e_plano()
+        for caminho in (".obsidian/plugins/x", ".git/hooks/pre-commit", "Reinos/.trash/velho"):
+            item = wb.atualizar_item(0, path=caminho, type="CreateFile", ativo=True)
+            self.assertFalse(item["ativo"], caminho)
+
     def test_limite_de_acoes(self):
         cfg.atualizar_configuracoes({"wb_max_acoes": 3})
         _, itens = self._canon_e_plano()

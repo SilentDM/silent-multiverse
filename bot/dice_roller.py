@@ -2,7 +2,21 @@ import re
 import random
 from typing import Optional, Tuple, List
 
+from core.i18n import t
+
 REGEX_TOKEN_DADO = r'^(\d+)?d(\d+)(?:(kh|kl|dh|dl)(\d+))?$'
+# O Discord recusa mensagens com mais de 2000 caracteres (ex.: 20#50d1000 mostraria 1000 dados)
+LIMITE_MENSAGEM = 1900
+
+
+def _caber_no_discord(texto: str) -> str:
+    """Corta o detalhamento das rolagens para caber numa mensagem; o resultado final (no fim) é mantido."""
+    if len(texto) <= LIMITE_MENSAGEM:
+        return texto
+    linhas = texto.split("\n")
+    final = linhas[-1]
+    corpo = "\n".join(linhas[:-1])[:LIMITE_MENSAGEM - len(final) - 10].rstrip()
+    return f"{corpo}\n…\n{final}"
 
 REGEX_REPETICAO = r'^(\d+)#(.+)$'
 
@@ -160,11 +174,14 @@ def processar_rolagem(texto: str) -> Optional[str]:
                 linhas.append(f"- {detalhes_linha} = **{total_linha}**")
 
             linhas.append(f"\n`{soma_geral}`")
-            return "\n".join(linhas)
+            return _caber_no_discord("\n".join(linhas))
 
         # CENÁRIO 2: Rolagem Composta Única Inline (ex: 2d12+24+3d8+2d10+1d6)
         total, detalhes = avaliar_expressao_composta(comando)
-        return f"`{total}` <—— {motivo}{detalhes}"
+        resposta = f"`{total}` <—— {motivo}{detalhes}"
+        if len(resposta) > LIMITE_MENSAGEM:
+            resposta = resposta[:LIMITE_MENSAGEM - 1].rstrip() + "…"
+        return resposta
 
     except Exception as e:
         print(t("bot.log_erro_dados", erro=e))

@@ -33,7 +33,7 @@ class TesteMarcaDeCache(unittest.TestCase):
         self.chave_original = os.environ.get("GOOGLE_API_KEY")
         os.environ["GOOGLE_API_KEY"] = "chave-teste-1"
         cg.reativar_cache()
-        pu.salvar_json_seguro(pu.log_path("models.json"), [{"name": "m1"}, {"name": "m2"}, {"name": "m3"}], pu.LOCK_MODELS)
+        pu.salvar_json_seguro(pu.log_path("models.json"), [{"name": "models/gemini-3.6-flash"}, {"name": "models/gemini-3.5-flash"}, {"name": "models/gemini-3.1-flash-lite"}], pu.LOCK_MODELS)
         mock.patch.object(pu, "montar_contexto_mundo", return_value="mundo").start()
 
     def tearDown(self):

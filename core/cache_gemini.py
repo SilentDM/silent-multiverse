@@ -46,6 +46,22 @@ def reativar_cache():
     except FileNotFoundError:
         pass
 
+ESPERA_MAXIMA_ARQUIVO = 120   # segundos
+
+
+def _esperar_arquivo(client, arquivo, espera_maxima: float = ESPERA_MAXIMA_ARQUIVO):
+    """Espera o arquivo enviado sair de PROCESSING. Falha (em vez de esperar para sempre) se travar ou der erro."""
+    limite = time.time() + espera_maxima
+    while arquivo.state.name == "PROCESSING":
+        if time.time() > limite:
+            raise TimeoutError(f"{arquivo.name}: PROCESSING > {int(espera_maxima)}s")
+        time.sleep(0.5)
+        arquivo = client.files.get(name=arquivo.name)
+    if arquivo.state.name == "FAILED":
+        raise RuntimeError(f"{arquivo.name}: FAILED")
+    return arquivo
+
+
 def force_rebuild_world_context():
     arquivo = pu.log_path("Gemini_cache_id.json")
     try:
@@ -65,9 +81,9 @@ def prepare_world_context(is_dm: bool = True, ttl_hours=12):
         idade_horas = (time.time() - ultima_mod) / 3600
         
         dados = pu.ler_json_seguro(arquivo, pu.LOCK_MODELS, padrao={})
-        projeto_cache = dados.get("projeto_origem", "")
-        
-        if idade_horas <= 12 and projeto_cache == pu.PASTA_PROJETO:
+
+        # O caminho completo: dois projetos com o mesmo nome de pasta não podem dividir o contexto
+        if idade_horas <= 12 and dados.get("caminho_origem") == str(pu.CAMINHO_PROJETO):
             chave = "dm" if is_dm else "player"
             if chave in dados:
                 return dados[chave]
@@ -99,6 +115,12 @@ def prepare_world_context(is_dm: bool = True, ttl_hours=12):
         ag.findmodel()
         data = pu.ler_json_seguro(pu.log_path("models.json"), pu.LOCK_MODELS, padrao=[])
 
+    # Só modelos com cache explícito (os Gemini 4 têm só o implícito), fora dos que estão sem cota; até 3 tentativas
+    agora = time.time()
+    data = [m for m in data if isinstance(m, dict) and m.get("name") and m.get("suporta_cache", True)
+            and not ag.modelo_descansando(m, agora)
+            and not ag._modelo_eh_invalido_para_lore(m["name"], int(m.get("maxinputtokens") or 0))][:3]
+
     # ÁREA DE CACHE PARA TOKEN PAGO
     for model in data:
         model_name = model["name"]
@@ -123,6 +145,7 @@ def prepare_world_context(is_dm: bool = True, ttl_hours=12):
             
             registro = {
                 "projeto_origem": pu.PASTA_PROJETO,
+                "caminho_origem": str(pu.CAMINHO_PROJETO),
                 "dm": {"type": "cache","id": cache_dm_path.name,"model": model_name,"created": pu.currentdate()},
                 "player":{"type": "cache","id": cache_player_path.name,"model": model_name,"created": pu.currentdate()}
             }
@@ -149,19 +172,13 @@ def prepare_world_context(is_dm: bool = True, ttl_hours=12):
         f.write(context_player)
 
     try:
-        uploaded_dm = client.files.upload(file=bundle_dm_path)
-        uploaded_player = client.files.upload(file=bundle_player_path)
         # Aguarda o processamento dos DOIS arquivos (Mestre e Jogadores) no Gemini ficar ACTIVE
-        while uploaded_dm.state.name == "PROCESSING":
-            time.sleep(0.5)
-            uploaded_dm = client.files.get(name=uploaded_dm.name)
-        while uploaded_player.state.name == "PROCESSING":
-            time.sleep(0.5)
-            uploaded_player = client.files.get(name=uploaded_player.name)
-
+        uploaded_dm = _esperar_arquivo(client, client.files.upload(file=bundle_dm_path))
+        uploaded_player = _esperar_arquivo(client, client.files.upload(file=bundle_player_path))
 
         registro = {
             "projeto_origem": pu.PASTA_PROJETO,
+            "caminho_origem": str(pu.CAMINHO_PROJETO),
             "dm": {"type": "file", "id": uploaded_dm.name, "created": pu.currentdate()},
             "player": {"type": "file", "id": uploaded_player.name, "created": pu.currentdate()}
         }
