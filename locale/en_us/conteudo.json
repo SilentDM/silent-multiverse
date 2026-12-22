@@ -101,6 +101,8 @@
   "bot.ajuda_descricao": "I am Silent, keeper of the Nexus and of this world's memory. Here are the available commands:",
   "bot.ajuda_lore_titulo": "📜 Ask about Lore and Rules",
   "bot.ajuda_lore": "Send messages in the allowed channels using the prefix (e.g. `{prefixo} What is the Silver Cathedral?`).",
+  "bot.ajuda_jogador_titulo": "🎭 Ask as a Player (Game Masters)",
+  "bot.ajuda_jogador": "Game Masters can use `{prefixo} [player] your question` to get only the public lore, like a player.",
   "bot.ajuda_dados_titulo": "🎲 Dice Rolling",
   "bot.ajuda_dados": "Use `!r 1d20+5`, `!roll 2d6+3` or `!r 2d20kh1+3` to roll dice.",
   "bot.ajuda_sync_titulo": "🔄 Sync Channels (Game Masters Only)",

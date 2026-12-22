@@ -116,7 +116,7 @@ if DISCORD_ENABLED:
             raw_prompt = content[len(prefixo):]
             if raw_prompt.startswith(",") or raw_prompt.startswith(" "):
                 raw_prompt = raw_prompt.lstrip(", ")
-            prompt = raw_prompt.strip()
+            prompt, modo_jogador = actions.separar_modo_jogador(raw_prompt.strip())
 
             if not prompt:
                 return
@@ -171,6 +171,12 @@ if DISCORD_ENABLED:
 
             # PERMISSÃO DE MESTRE
             eh_mestre = actions.verificar_permissao_mestre(message, config, obter_ids_mestres())
+            id_memoria = str(userid)
+            if modo_jogador and eh_mestre:
+                # O Mestre perguntando como jogador: só lore pública, e sem o histórico de Mestre (que tem segredos)
+                eh_mestre = False
+                id_memoria = f"{userid}_jogador"
+                print(t("bot.log_modo_jogador", nome=user_name))
 
             # DIGITANDO... + CHAMADA DA IA
             async with message.channel.typing():
@@ -180,7 +186,7 @@ if DISCORD_ENABLED:
                     user_name=user_name,
                     guild_id=guild_id,
                     guild_name=guild_name,
-                    userid=str(userid)
+                    userid=id_memoria
                 )
 
             # ENTREGA EM CHUNKS SEM QUEBRAR PALAVRAS/LINKS

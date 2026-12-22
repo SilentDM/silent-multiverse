@@ -101,6 +101,8 @@
   "bot.ajuda_descricao": "Eu sou Silent, guardião do Nexus e da memória deste mundo. Aqui estão os comandos disponíveis:",
   "bot.ajuda_lore_titulo": "📜 Perguntar sobre Lore e Regras",
   "bot.ajuda_lore": "Envie mensagens nos canais autorizados usando o prefixo (ex: `{prefixo} O que é a Catedral de Prata?`).",
+  "bot.ajuda_jogador_titulo": "🎭 Perguntar como Jogador (Mestres)",
+  "bot.ajuda_jogador": "Mestres podem usar `{prefixo} [jogador] sua pergunta` para receber só a lore pública, como um jogador.",
   "bot.ajuda_dados_titulo": "🎲 Rolagem de Dados",
   "bot.ajuda_dados": "Use `!r 1d20+5`, `!rolar 2d6+3` ou `!r 2d20kh1+3` para rolar dados.",
   "bot.ajuda_sync_titulo": "🔄 Sincronizar Canais (Apenas Mestres)",

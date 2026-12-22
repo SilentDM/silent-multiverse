@@ -124,6 +124,7 @@
   "livro.log_ok": "Sourcebook compiled at: {caminho}",
   "bot.log_mestre_id": "👑 [DISCORD] Permission for '{nome}': SUPREME GM (configured ID).",
   "bot.log_mestre_cargo": "👑 [DISCORD] Permission for '{nome}': GM (server role).",
+  "bot.log_modo_jogador": "🎭 [DISCORD] '{nome}' asked with [player]: answering with public lore only.",
   "bot.log_jogador": "📜 [DISCORD] Permission for '{nome}': PLAYER (public lore).",
   "bot.log_consultando": "🤖 [DISCORD] Asking the AI (gm={mestre})...",
   "bot.log_erro_ia": "❌ [DISCORD] AI error: {erro}",

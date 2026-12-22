@@ -124,6 +124,7 @@
   "livro.log_ok": "Livro do Cenário compilado com sucesso em: {caminho}",
   "bot.log_mestre_id": "👑 [DISCORD] Permissão para '{nome}': MESTRE SUPREMO (ID configurado).",
   "bot.log_mestre_cargo": "👑 [DISCORD] Permissão para '{nome}': MESTRE (cargo no servidor).",
+  "bot.log_modo_jogador": "🎭 [DISCORD] '{nome}' perguntou com [jogador]: resposta só com a lore pública.",
   "bot.log_jogador": "📜 [DISCORD] Permissão para '{nome}': JOGADOR (lore pública).",
   "bot.log_consultando": "🤖 [DISCORD] Consultando a IA (mestre={mestre})...",
   "bot.log_erro_ia": "❌ [DISCORD] Erro na IA: {erro}",

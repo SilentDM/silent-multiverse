@@ -238,12 +238,14 @@ As Opções têm quatro abas. Tudo salva sozinho; um "✓ Salvo" no topo confirm
 - Escolha o servidor (ou o Padrão Geral) no topo da caixa do Discord. Os servidores aparecem depois que o bot conecta.
 - Gatilho (Prefixo): como os jogadores chamam o bot, ex.: !silent.
 - Cargos de Mestre: quem tiver esses cargos recebe respostas com o projeto inteiro, segredos incluídos.
+- Atenção: a resposta de Mestre aparece no canal para todos. Para perguntar como jogador na sua própria conta, escreva [jogador] na mensagem, ex.: !silent [jogador] Como começa a campanha? O bot usa só a lore pública e um histórico separado do seu.
 - Canais Permitidos / Bloqueados: onde o bot pode ou não responder (vazio = todos).
 - Canais de Conhecimento: canais de regras e avisos que o bot lê e memoriza. Sincronize com "Sincronizar Canais com o Discord Agora" ou com o comando de sincronização.
 - Cooldown: tempo de espera por usuário, para evitar spam.
 ## Comandos
 ```
 !silent O que é a Catedral de Prata?   (perguntar sobre a lore)
+!silent [jogador] Quem é o rei?         (Mestres: responder como a um jogador)
 !silent ajuda                          (guia de comandos)
 !silent sincronizar                    (Mestres: reler os canais de conhecimento)
 !r 1d20+5   !rolar 2d6+3   !r 2d20kh1+3 (dados)

@@ -63,5 +63,67 @@ class TestePermissaoMestre(unittest.TestCase):
         self.assertTrue(ba.verificar_permissao_mestre(mensagem, {"discord_roles_dm": "Mestre, DM"}, ""))
 
 
+class TesteModoJogador(unittest.TestCase):
+    """[jogador] na mensagem: o Mestre recebe a resposta de jogador, sem o histórico de Mestre."""
+
+    def _perguntar(self, texto, cargos=("Mestre",)):
+        import asyncio
+        import contextlib
+        import importlib
+        import os
+        import sys
+        from unittest import mock
+        import bot.bot_actions as ba
+
+        @contextlib.asynccontextmanager
+        async def digitando():
+            yield
+
+        async def nada(*a, **k):
+            return None
+
+        with mock.patch.dict(os.environ, {"DISCORD_TOKEN": "token-de-teste", "MESTRE_DISCORD_ID": ""}), \
+                mock.patch("core.credentials.carregar_todas_credenciais"), mock.patch.dict(sys.modules):
+            sys.modules.pop("bot.dbot", None)
+            dbot = importlib.import_module("bot.dbot")
+            canal = types.SimpleNamespace(name="geral", id=1, typing=digitando, send=nada)
+            autor = types.SimpleNamespace(id=77, name="gm", roles=[types.SimpleNamespace(name=c) for c in cargos])
+            respostas = []
+
+            async def responder(*a, **k):
+                respostas.append(k.get("embed"))
+            mensagem = types.SimpleNamespace(author=autor, channel=canal, content=texto, reply=responder,
+                                             guild=types.SimpleNamespace(id=5, name="Mesa"))
+            ia = mock.AsyncMock(return_value="Resposta.")
+            config = {"discord_prefix": "!ao", "discord_roles_dm": "Mestre"}
+            with mock.patch.object(ba, "processar_mensagem_ia", ia), mock.patch.object(dbot.asyncio, "sleep", nada), \
+                    mock.patch.object(dbot.st, "obter_configuracao_servidor", return_value=config):
+                asyncio.run(dbot.on_message(mensagem))
+        return ia.call_args.kwargs, respostas[0].footer.text
+
+    def test_mestre_com_a_marca_vira_jogador(self):
+        usar_idioma("pt_br")
+        for texto in ("!Ao [jogador] Como começa?", "!ao [ JOGADOR ] Como começa?", "!ao Como começa? [player]"):
+            pedido, rodape = self._perguntar(texto)
+            self.assertFalse(pedido["eh_mestre"], texto)
+            self.assertEqual(pedido["prompt"], "Como começa?")
+            self.assertEqual(pedido["userid"], "77_jogador")
+            self.assertIn("Jogador", rodape)
+
+    def test_sem_a_marca_nada_muda(self):
+        pedido, rodape = self._perguntar("!ao Como começa?")
+        self.assertEqual((pedido["eh_mestre"], pedido["userid"]), (True, "77"))
+        self.assertIn("Mestre", rodape)
+        pedido, _ = self._perguntar("!ao [jogador] Como começa?", cargos=("Bardo",))     # jogador comum: igual a sempre
+        self.assertEqual((pedido["eh_mestre"], pedido["userid"]), (False, "77"))
+
+    def test_historico_de_mestre_nao_entra_no_modo_jogador(self):
+        me.salvar_memoria("5", "Mesa", "77", "gm", "oi", "O rei morre no ato 3.")
+        self.assertIn("ato 3", me.carregar_memorias("5", "Mesa", "77", "gm"))
+        self.assertEqual(me.carregar_memorias("5", "Mesa", "77_jogador", "gm"), "")
+        me.salvar_memoria("5", "Mesa", "77_jogador", "gm", "oi", "Lore pública.")
+        self.assertNotIn("pública", me.carregar_memorias("5", "Mesa", "77", "gm"))
+
+
 if __name__ == "__main__":
     unittest.main()
