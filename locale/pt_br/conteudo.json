@@ -91,6 +91,7 @@
   "bot.bloco_registros": "--- REGISTROS DO SERVIDOR DISCORD ---\n{conteudo}",
   "bot.bloco_historico": "--- HISTÓRICO RECENTE ---\n{historico}",
   "bot.bloco_mensagem": "--- MENSAGEM DO USUÁRIO ({nome}) ---\n{mensagem}",
+  "bot.lembrete_jogador": "[LEMBRETE] Quem pergunta é um jogador. Responda só com o que é público e está escrito no contexto. Não diga nem insinue que há segredos, não faça suspense e não fale de medos, motivações ou intimidades dos personagens.",
   "bot.resposta_erro": "Me perdoe, mortal. Estou ocupado ajustando os astros e não pude responder.",
   "bot.autor": "🌌 Silent - Guardião do Nexus",
   "bot.rodape_acesso": "Acesso: {acesso}",

@@ -253,6 +253,7 @@ Options has four tabs. Everything saves by itself; a "✓ Saved" at the top conf
 ```
 - In DMs, the bot only answers "help".
 - Players only see public lore; secrets, drafts and secret words are always removed.
+- Sections titled Secrets, Personality & Motivation or "for the GM" are also hidden from players, even without a mark.
 
 # 14. ACTIVITY LOG
 - Shows everything happening in the background: AI calls, files saved, backups, Discord events and errors.

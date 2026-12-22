@@ -91,6 +91,7 @@
   "bot.bloco_registros": "--- DISCORD SERVER RECORDS ---\n{conteudo}",
   "bot.bloco_historico": "--- RECENT HISTORY ---\n{historico}",
   "bot.bloco_mensagem": "--- USER MESSAGE ({nome}) ---\n{mensagem}",
+  "bot.lembrete_jogador": "[REMINDER] The person asking is a player. Answer only with what is public and written in the context. Do not say or hint that there are secrets, do not build suspense and do not talk about characters' fears, motivations or private lives.",
   "bot.resposta_erro": "Forgive me, mortal. I am busy aligning the stars and could not answer.",
   "bot.autor": "🌌 Silent - Keeper of the Nexus",
   "bot.rodape_acesso": "Access: {acesso}",

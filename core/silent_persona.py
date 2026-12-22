@@ -27,8 +27,9 @@ def instrucoes_chat() -> str:
     return carregar_prompt("chat_silent_sistema")
 
 
-def instrucoes_discord() -> str:
-    return carregar_prompt("discord_silent_sistema")
+def instrucoes_discord(eh_mestre: bool = True) -> str:
+    """Jogadores têm instruções próprias: só conhecimento comum, sem insinuar que existe algo escondido."""
+    return carregar_prompt("discord_silent_sistema" if eh_mestre else "discord_silent_jogador_sistema")
 
 
 EXTENSOES_IMAGEM = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",

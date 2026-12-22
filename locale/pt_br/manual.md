@@ -252,6 +252,7 @@ As Opções têm quatro abas. Tudo salva sozinho; um "✓ Salvo" no topo confirm
 ```
 - Em mensagens diretas, o bot só responde "ajuda".
 - Os jogadores veem só a lore pública; segredos, rascunhos e palavras secretas são sempre removidos.
+- Também ficam escondidas dos jogadores, mesmo sem marca, as seções com título Segredos, Personalidade & Motivação ou "para o Mestre".
 
 # 14. LOG DE ATIVIDADES
 - Mostra tudo o que acontece em segundo plano: chamadas de IA, arquivos salvos, backups, eventos do Discord e erros.

@@ -112,12 +112,15 @@ async def processar_mensagem_ia(prompt: str, eh_mestre: bool, user_name: str, gu
         blocos.append(tc("bot.bloco_historico", historico=memorias))
     blocos.append(tc("bot.bloco_mensagem", nome=user_name, mensagem=prompt) + (f" {extra}" if extra else ""))
 
+    if not eh_mestre:
+        blocos.append(tc("bot.lembrete_jogador"))      # no fim do pedido: o mundo inteiro vem antes, e a IA pesa mais o final
+
     print(t("bot.log_consultando", mestre=eh_mestre))
     try:
         resposta = await asyncio.to_thread(
             au.ask_ai,
             contents="\n\n".join(blocos),
-            system_instruction=silent_persona.instrucoes_discord(),
+            system_instruction=silent_persona.instrucoes_discord(eh_mestre),
             temperature=0.65,
             use_world_context=True,
             is_dm=eh_mestre,
