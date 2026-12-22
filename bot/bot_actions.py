@@ -38,6 +38,17 @@ def verificar_permissao_mestre(message, config: dict, mestre_ids: str) -> bool:
     return False
 
 
+# "[jogador] pergunta": responde como a um jogador, mesmo para o Mestre. Vale em qualquer posição: uma marca
+# ignorada por estar no fim da frase mostraria segredos no canal
+_MARCA_JOGADOR = re.compile(r"\[\s*(?:jogador(?:es)?|players?)\s*\]", re.IGNORECASE)
+
+
+def separar_modo_jogador(prompt: str) -> tuple:
+    """(pergunta sem a marca, True se havia a marca [jogador] / [player])."""
+    limpo, achados = _MARCA_JOGADOR.subn(" ", prompt or "")
+    return (re.sub(r"[ \t]{2,}", " ", limpo).strip(), True) if achados else (prompt, False)
+
+
 def dividir_em_chunks_limpos(texto: str, max_chars: int = 1900) -> list[str]:
     """Divide o texto respeitando parágrafos e quebras de linha para não quebrar links."""
     if len(texto) <= max_chars:
@@ -101,12 +112,15 @@ async def processar_mensagem_ia(prompt: str, eh_mestre: bool, user_name: str, gu
         blocos.append(tc("bot.bloco_historico", historico=memorias))
     blocos.append(tc("bot.bloco_mensagem", nome=user_name, mensagem=prompt) + (f" {extra}" if extra else ""))
 
+    if not eh_mestre:
+        blocos.append(tc("bot.lembrete_jogador"))      # no fim do pedido: o mundo inteiro vem antes, e a IA pesa mais o final
+
     print(t("bot.log_consultando", mestre=eh_mestre))
     try:
         resposta = await asyncio.to_thread(
             au.ask_ai,
             contents="\n\n".join(blocos),
-            system_instruction=silent_persona.instrucoes_discord(),
+            system_instruction=silent_persona.instrucoes_discord(eh_mestre),
             temperature=0.65,
             use_world_context=True,
             is_dm=eh_mestre,
@@ -135,6 +149,7 @@ def criar_embed_resposta(texto_chunk: str, eh_mestre: bool, idx: int, total_chun
 def criar_embed_help(prefixo: str = "!silent") -> discord.Embed:
     embed = discord.Embed(title=tc("bot.ajuda_titulo"), description=tc("bot.ajuda_descricao"), color=0x10b981)
     embed.add_field(name=tc("bot.ajuda_lore_titulo"), value=tc("bot.ajuda_lore", prefixo=prefixo), inline=False)
+    embed.add_field(name=tc("bot.ajuda_jogador_titulo"), value=tc("bot.ajuda_jogador", prefixo=prefixo), inline=False)
     embed.add_field(name=tc("bot.ajuda_dados_titulo"), value=tc("bot.ajuda_dados"), inline=False)
     embed.add_field(name=tc("bot.ajuda_sync_titulo"), value=tc("bot.ajuda_sync", prefixo=prefixo), inline=False)
     embed.set_footer(text="Silent Multiverse Console")

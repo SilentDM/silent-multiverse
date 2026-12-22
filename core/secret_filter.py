@@ -19,6 +19,20 @@ TAGS_FIXAS_SEGREDO = [
     "🤫",
 ]
 
+# Títulos de seções que nunca são para jogadores, mesmo sem a marca [segredo]: segredos, recados ao Mestre e a
+# vida interior dos personagens. Só vale para títulos (##...): a palavra solta num parágrafo não esconde nada.
+_TITULO_DO_MESTRE = re.compile(
+    r"^(?:segredos?|secrets?|personalidade|personality|motiva[çc](?:ão|ões|ao|oes)|motivations?)\b"
+    r"|\b(?:para (?:o|a|você como)|como|(?:notas?|resumo|checklist|informaç(?:ão|ões)) d[oa]) mestre(?!\s+\w)"
+    r"|\bfor (?:the|you as the) (?:gm|dm|game master)\b|^(?:gm|dm|game master)\b|\((?:gm|dm)\)",
+    re.IGNORECASE)
+
+
+def titulo_do_mestre(titulo: str) -> bool:
+    """True para '## 🧠 Personalidade & Motivação', '## Segredos', '## Informações para o Mestre (DM)'..."""
+    return bool(_TITULO_DO_MESTRE.search(re.sub(r"^[^\w(]+", "", titulo.strip())))
+
+
 def obter_termos_secretos_configurados() -> list[str]:
     """Lê as palavras secretas cadastradas nas Opções e unifica com as tags fixas."""
     termos = list(TAGS_FIXAS_SEGREDO)
@@ -121,7 +135,7 @@ def filtrar_conteudo_por_permissao(texto_markdown: str, is_dm: bool = True, term
                 ocultando_secao = False
 
             # Se o novo cabeçalho contiver o termo proibido (ex: ### A Seita de Hastur)
-            if _contem_termo_secreto(header_texto, termos_secretos):
+            if _contem_termo_secreto(header_texto, termos_secretos) or (nivel_atual > 1 and titulo_do_mestre(header_texto)):
                 ocultando_secao = True
                 nivel_secao_oculta = nivel_atual
                 continue

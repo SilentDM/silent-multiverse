@@ -239,18 +239,21 @@ Options has four tabs. Everything saves by itself; a "✓ Saved" at the top conf
 - Choose the server (or Global Default) at the top of the Discord box. Servers appear after the bot connects.
 - Trigger (Prefix): how players call the bot, e.g. !silent.
 - GM Roles: whoever has these roles gets answers with the whole project, secrets included.
+- Careful: a GM answer shows up in the channel for everyone. To ask as a player from your own account, write [player] in the message, e.g. !silent [player] How does the campaign start? The bot uses only the public lore and a history separate from yours.
 - Allowed / Blocked Channels: where the bot may or may not answer (empty = all).
 - Knowledge Channels: rule and announcement channels the bot reads and remembers. Sync with "Sync Channels with Discord Now" or the sync command.
 - Cooldown: wait time per user, to prevent spam.
 ## Commands
 ```
 !silent What is the Silver Cathedral?   (ask about the lore)
+!silent [player] Who is the king?       (GMs: answer as if to a player)
 !silent help                            (command guide)
 !silent sync                            (GMs: re-read knowledge channels)
 !r 1d20+5   !roll 2d6+3   !r 2d20kh1+3  (dice)
 ```
 - In DMs, the bot only answers "help".
 - Players only see public lore; secrets, drafts and secret words are always removed.
+- Sections titled Secrets, Personality & Motivation or "for the GM" are also hidden from players, even without a mark.
 
 # 14. ACTIVITY LOG
 - Shows everything happening in the background: AI calls, files saved, backups, Discord events and errors.

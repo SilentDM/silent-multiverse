@@ -10,7 +10,7 @@ from unittest import mock
 from tests.util import novo_projeto, apagar, ia_falsa, usar_idioma
 
 import bot.bot_actions as actions
-import core.config as cfg
+import core.secret_filter as sf
 import engine.expander as ex
 import engine.project_utils as pu
 
@@ -82,6 +82,44 @@ class TesteContextoDosJogadores(unittest.TestCase):
         mestre = pu.montar_contexto_mundo(is_dm=True)
         self.assertIn("[[Roteiro Oculto]]", mestre)                         # o Mestre vê tudo
         self.assertIn("O rei morre no ato 3.", mestre)
+
+
+class TesteRespostaParaJogador(unittest.TestCase):
+    NPC = ("# Rei Aldren\n## 📜 Visão Geral\nRei da Capital.\n\n## 🧠 Personalidade & Motivação\nConsumido pela paranoia.\n\n"
+           "### Medos\nO escuro.\n\n## Aparência\nBarba branca.\n\n## Segredos\nMatou o irmão.\n\n"
+           "## Informações para o Mestre (DM)\nUse no ato 2.\n\n## Rumores\nDizem que há um segredo no poço.")
+
+    def test_secoes_pessoais_e_do_mestre_ficam_de_fora(self):
+        usar_idioma("pt_br")
+        raiz = novo_projeto({"Rei Aldren.md": self.NPC})
+        try:
+            jogadores, mestre = pu.montar_contexto_mundo(is_dm=False), pu.montar_contexto_mundo(is_dm=True)
+        finally:
+            apagar(raiz)
+        for trecho in ("paranoia", "O escuro", "Matou o irmão", "ato 2"):
+            self.assertNotIn(trecho, jogadores)
+            self.assertIn(trecho, mestre)
+        for trecho in ("Rei da Capital", "Barba branca", "um segredo no poço"):      # a palavra solta não esconde nada
+            self.assertIn(trecho, jogadores)
+
+    def test_titulos(self):
+        for titulo in ("🤫 Segredos & Crimes", "Resumo para o Mestre", "Visão Geral (para você como Mestre)", "Checklist do Mestre (antes)",
+                       "🧠 Personality & Motivation", "GM Summary", "Overview (for you as the GM)", "Secrets"):
+            self.assertTrue(sf.titulo_do_mestre(titulo), titulo)
+        for titulo in ("Mestre Igor, O Carrasco", "Mestre Portuário Harlen Drax", "Aparência & Comportamento", "Rumores", "Conexões & Relações",
+                       "A Oficina do Mestre Ferreiro", "Dogmas"):
+            self.assertFalse(sf.titulo_do_mestre(titulo), titulo)
+
+    def test_instrucoes_proprias_para_jogador(self):
+        for idioma, trecho in (("pt_br", "NUNCA diga nem insinue"), ("en_us", "NEVER say or hint")):
+            usar_idioma(idioma)
+            for eh_mestre in (False, True):
+                with ia_falsa("Ok.") as ia, mock.patch.object(actions.memory, "salvar_memoria"), \
+                        mock.patch.object(actions.memory, "carregar_memorias", return_value=""):
+                    asyncio.run(actions.processar_mensagem_ia("Quais os segredos do rei?", eh_mestre, "ana", "g1", "Mesa", "9"))
+                self.assertEqual(trecho in ia.ultima["system_instruction"], not eh_mestre)
+                self.assertEqual(ia.ultima["contents"].endswith(actions.tc("bot.lembrete_jogador")), not eh_mestre)
+        usar_idioma("pt_br")
 
 
 class TesteRevisaoDoExpander(unittest.TestCase):
