@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 import core.ai_utils as au
 import core.eventos as ev
+import engine.contexto as contexto
 import engine.esquemas as esquemas
 import engine.expander as ex
 import engine.historico as hist
@@ -118,7 +119,8 @@ def executar_deliberacao_paineis(caminho_arquivo: Path, diretriz_mestre: str, re
                                  requisicao=requisicao.bloco_prompt() if requisicao else ""),
         system_instruction=carregar_prompt("conselho_deliberacao_sistema"),
         temperature=requisicao.temperatura(0.6) if requisicao else 0.6,
-        response_schema=RespostaEspecialistas, use_world_context=True)
+        response_schema=RespostaEspecialistas, use_world_context=True,
+        foco=contexto.foco_do_arquivo(caminho, diretriz_mestre, requisicao))
     obj = RespostaEspecialistas.model_validate_json(ex.remover_markdown_fences(str(resposta)))
 
     falas = [tc("conselho.fala_npc", nome=npc.nome_npc, fala=npc.reacao_primeira_pessoa) for npc in obj.falas_npcs]
@@ -147,7 +149,8 @@ def sintetizar_e_salvar_arquivo_canonica(caminho_arquivo: Path, texto_arquiteto:
                                  notas=notas.bloco_para_prompt(caminho, secao_notas)),
         system_instruction=carregar_prompt("conselho_juiz_sistema"),
         temperature=requisicao.temperatura(0.4) if requisicao else 0.4,
-        response_schema=DocumentoFinalConsolidado, use_world_context=True)
+        response_schema=DocumentoFinalConsolidado, use_world_context=True,
+        foco=contexto.foco_do_arquivo(caminho, diretriz_original, requisicao))
     decisao = DocumentoFinalConsolidado.model_validate_json(ex.remover_markdown_fences(str(resposta)))
 
     original = caminho.read_text(encoding="utf-8", errors="ignore")

@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 import core.ai_utils as au
 import core.propriedades as propriedades
+import engine.contexto as contexto
 import engine.expander as ex
 import engine.homebrew as homebrew
 import engine.project_utils as pu
@@ -249,12 +250,6 @@ def _arquivo_cache(tipo: str, caminho: Path, extra: str = "") -> Path:
     return _pasta_cache() / f"{tipo}_{chave}.json"
 
 
-def _opcoes_homebrew(texto: str) -> str:
-    """O bloco de opções homebrew para o prompt da ficha (vazio sem fontes escolhidas ou sem nada relacionado)."""
-    opcoes = homebrew.candidatos(texto)
-    return carregar_prompt("foundry_homebrew", opcoes=homebrew.texto_para_prompt(opcoes)) if opcoes else ""
-
-
 def _gerar(tipo: str, relativo: str, esquema, prompt: str, forcar: bool) -> dict:
     base, pessoa = vendedores.separar(relativo)
     if tipo != "ficha":
@@ -275,11 +270,12 @@ def _gerar(tipo: str, relativo: str, esquema, prompt: str, forcar: bool) -> dict
         variaveis = {"arquivo": pessoa,
                      "conteudo": t("foundry.vendedor_contexto", nome=pessoa, loja=caminho.stem) + "\n\n" + texto}
     if tipo == "ficha":
-        variaveis["homebrew"] = _opcoes_homebrew(trecho)
+        variaveis["homebrew"] = homebrew.bloco_para_prompt(trecho)
     resposta = au.ask_ai(
         contents=carregar_prompt(f"foundry_{prompt}_usuario", **variaveis),
         system_instruction=carregar_prompt(f"foundry_{prompt}_sistema"),
-        temperature=0.3, response_schema=esquema, use_world_context=True)
+        temperature=0.3, response_schema=esquema, use_world_context=True,
+        foco=contexto.foco_do_arquivo(caminho, pessoa or ""))
     dados = esquema.model_validate_json(ex.remover_markdown_fences(str(resposta))).model_dump()
     dados["fonte"] = relativo
     cache.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")

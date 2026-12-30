@@ -3,11 +3,13 @@ import json
 import unittest
 
 from tests.util import novo_projeto, apagar, usar_idioma, ia_falsa
+from tests.test_requisicoes_notas import ficha_5e
 
 import core.ai_utils as au
 import core.silent_persona as silent
 import engine.dnd_schemas as dnd
 import engine.expander as ex
+import engine.fichas as fichas
 import engine.knowledge_schemas as ks
 import engine.persona_engine as pe
 import engine.wbuilder as wb
@@ -18,9 +20,9 @@ T20 = dict(cd_base=12, pericia_ou_atributo="x", ate_5_falha_critica="a", de_6_a_
 
 def aventura():
     return dnd.ModuloAventura5Rooms(
-        titulo_aventura="T", nivel_recomendado="1", premissa_e_gancho="p", localizacao_mundo="l",
+        titulo_aventura="T", nivel_grupo=3, numero_personagens=4, premissa_e_gancho="p", localizacao_mundo="l",
         tom_e_atmosfera="t", relogio_de_eventos="r",
-        oponente_principal=dnd.StatblockDND(nome="Boss", tipo_e_alinhamento="x", ca=15, pv="10", nd_e_xp="1", ataque_principal="a"),
+        oponente_principal=fichas.FichaCombate5e.model_validate_json(ficha_5e(nome="Boss", nivel_de_desafio="3")),
         sala1=dnd.Sala1Guardiao(titulo_sala="1", narracao="n", ameaca_inicial="a", teste_d20=T20),
         sala2=dnd.Sala2Enigma(titulo_sala="2", narracao="n", natureza_desafio="d", teste_d20=T20, recompensa_de_sucesso="r"),
         sala3=dnd.Sala3Reviravolta(titulo_sala="3", narracao="n", a_reviravolta="r", dilema_moral="d", teste_d20=T20),

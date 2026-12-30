@@ -5,4 +5,7 @@ OBJETIVO / GANCHO DO MESTRE:
 
 CONTEÚDO PRÉ-EXISTENTE NO ARQUIVO (Use como base ou complete as lacunas):
 {{conteudo}}
+
+DIFICULDADE DOS ENCONTROS (por ND):
+{{encontro}}
 {{requisicao}}{{notas}}

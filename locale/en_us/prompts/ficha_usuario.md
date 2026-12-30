@@ -6,6 +6,9 @@ GM FOCUS (may be empty):
 FILE CONTENT:
 {{conteudo}}
 
-FORMAT:
-{{formato}}
+{{encontro}}
+
+{{homebrew}}
+
+Fill in the statblock JSON schema.
 {{requisicao}}{{notas}}

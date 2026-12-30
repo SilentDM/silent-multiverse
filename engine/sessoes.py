@@ -18,6 +18,7 @@ import core.ai_utils as au
 import core.cache_gemini as cg
 import core.eventos as ev
 import core.propriedades as propriedades
+import engine.contexto as contexto
 import engine.expander as ex
 import engine.project_utils as pu
 from core.i18n import t, tc
@@ -182,7 +183,7 @@ def finalizar_sessao(notas: str, numero: int = None) -> str:
         raise ErroSessao(t("sessoes.erro_existe", nome=destino.name))
     salvar_notas(notas)                                     # garante que nada se perde se a IA falhar
     ev.log(t("sessoes.log_analisando", numero=numero))
-    cg.force_rebuild_world_context()                        # o diário compara com o mundo como está agora
+    cg.force_rebuild_world_context(adiar=True)              # o diário compara com o mundo como está agora
     if pu.is_cancelled():
         return None
     resposta = au.ask_ai(
@@ -191,6 +192,7 @@ def finalizar_sessao(notas: str, numero: int = None) -> str:
         temperature=0.3,
         response_schema=DiarioSessao,
         use_world_context=True,
+        foco=contexto.Foco(texto=notas),
     )
     diario = DiarioSessao.model_validate_json(ex.remover_markdown_fences(str(resposta)))
     destino.parent.mkdir(parents=True, exist_ok=True)

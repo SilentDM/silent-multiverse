@@ -534,7 +534,8 @@ def ask_ai(
     response_schema: Optional[Type[BaseModel]] = None,
     use_world_context: Optional[bool] = True,
     is_dm: Optional[bool] = True,
-    imagens: Optional[list] = None
+    imagens: Optional[list] = None,
+    contexto_pronto: Optional[str] = None
 ) -> str:
     if not os.getenv("GOOGLE_API_KEY", "").strip():
         raise RuntimeError("Nenhuma chave de API da IA (GOOGLE_API_KEY) foi configurada. Acesse a aba 'Opções' para cadastrar sua chave.")
@@ -565,7 +566,10 @@ def ask_ai(
     contents_to_send = contents
     cache_model = None
 
-    if use_world_context:
+    if use_world_context and contexto_pronto:
+        # Contexto por conexões (engine/contexto.py): vai no próprio pedido, sem cache nem envio de arquivo
+        contents_to_send = [contexto_pronto, *contents] if isinstance(contents, list) else [contexto_pronto, contents]
+    elif use_world_context:
         try:
             world_context = cg.prepare_world_context(is_dm=is_dm)
             client = get_gemini_client()

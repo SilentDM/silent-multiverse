@@ -20,11 +20,12 @@ import engine.style_manager as estilo
 
 
 def ficha_5e(**extra):
-    dados = {"nome": "Ignarax", "tamanho_tipo_alinhamento": "Elemental Grande, Neutro", "classe_armadura": 15,
-             "pontos_de_vida": 102, "dados_de_vida": "12d10 + 36", "deslocamento": "12 m",
+    dados = {"nome": "Ignarax", "tamanho": "grande", "tamanho_tipo_alinhamento": "Elemental Grande, Neutro",
+             "classe_armadura": 15, "quantidade_dados_vida": 12, "deslocamento": "12 m",
              "forca": 18, "destreza": 15, "constituicao": 16, "inteligencia": 6, "sabedoria": 10, "carisma": 7,
              "sentidos": "visão no escuro 18 m", "nivel_de_desafio": "ND 5 (1.800 XP)",
-             "acoes": [{"nome": "Toque", "descricao": "+7 para acertar, 2d6 + 4 de dano de fogo."}]}
+             "ataques": [{"nome": "Toque", "tipo": "corpo_a_corpo", "atributo": "forca", "alcance": "1,5 m",
+                          "dados_dano": "2d6", "tipo_dano": "de fogo"}]}
     dados.update(extra)
     return json.dumps(dados)
 
@@ -196,12 +197,11 @@ class TesteFichas(unittest.TestCase):
 
     def tearDown(self):
         apagar(self.raiz)
-        cfg.atualizar_configuracoes({"rpg_sistema_ativo": "dnd5e"})
 
     def test_matematica_do_srd(self):
         self.assertEqual(fichas.normalizar_nd("ND 5 (1.800 XP)"), "5")
         self.assertEqual(fichas.normalizar_nd("0.5"), "1/2")
-        self.assertEqual([fichas.bonus_proficiencia(nd) for nd in ("1/4", "4", "5", "9", "17", "30")], [2, 2, 3, 4, 6, 9])
+        self.assertEqual([fichas.bonus_proficiencia(nd) for nd in ("1/4", "4", "5", "9", "17", "30")], [2, 3, 4, 5, 7, 12])
         self.assertEqual(fichas.formatar_mod(18), "18 (+4)")
         self.assertEqual(fichas.formatar_mod(7), "7 (-2)")
 
@@ -213,17 +213,19 @@ class TesteFichas(unittest.TestCase):
         texto = self.alvo.read_text(encoding="utf-8")
         self.assertEqual(texto.count("## ⚔️ Ficha de Combate"), 1)
         self.assertIn("18 (+4)", texto)
-        self.assertIn("5 (1,800 XP)", texto)
-        self.assertIn("Bônus de Proficiência +3", texto)
+        self.assertIn("**Nível de Desafio (ND):** 5 — ", texto)
+        self.assertNotIn("XP", texto)
+        self.assertIn("Bônus de Proficiência +4", texto)
         self.assertTrue(texto.rstrip().endswith("> Fraco contra água."))   # notas continuam no fim
         self.assertIn("O elemental do vulcão.", texto)
 
-    def test_outro_sistema_em_texto(self):
-        cfg.atualizar_configuracoes({"rpg_sistema_ativo": "tormenta20"})
-        with ia_falsa("Ignarax ND 5, PV 90, Defesa 20") as ia:
+    def test_configuracao_antiga_de_outro_sistema_nao_atrapalha(self):
+        """Projetos antigos podem ter outro sistema salvo no .silent_projeto.json: a ficha sai em 5e do mesmo jeito."""
+        (self.raiz / cfg.ARQUIVO_PROJETO).write_text(json.dumps({"rpg_sistema_ativo": "tormenta20"}), encoding="utf-8")
+        with ia_falsa(ficha_5e()) as ia:
             self.assertTrue(geradores.gerar_ficha(self.alvo))
-        self.assertIsNone(ia.ultima.get("response_schema"))
-        self.assertIn("## ⚔️ Ficha de Combate\nIgnarax ND 5", self.alvo.read_text(encoding="utf-8"))
+        self.assertEqual(ia.ultima["response_schema"].__name__, "FichaCombate5e")
+        self.assertIn("SRD 5.2", self.alvo.read_text(encoding="utf-8"))
 
 
 class TesteConselhoMor(unittest.TestCase):

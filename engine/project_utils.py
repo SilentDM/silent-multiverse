@@ -553,15 +553,17 @@ def termos_de_referencia(nomes) -> list:
     return termos
 
 
-def carregar_projeto(is_dm: bool = True):
+def documentos_do_contexto(is_dm: bool = True, termos_secretos=None) -> list:
+    """[(arquivo, texto já filtrado)] de tudo o que a IA pode ler (para jogadores, sem os segredos)."""
     caminho = Path(CAMINHO_PROJETO)
     if not caminho.exists():
         print(t("projeto.pasta_nao_encontrada", nome=PASTA_PROJETO))
-        return ""
+        return []
 
-    conteudo_total = []
-    termos = None if is_dm else sf.obter_termos_secretos_configurados()
-    if termos is not None:
+    documentos = []
+    termos = None
+    if not is_dm:
+        termos = termos_secretos if termos_secretos is not None else sf.obter_termos_secretos_configurados()
         # Um texto público que cita um arquivo secreto (ex.: [[Roteiro e Segredos]]) revelaria o nome dele:
         # o parágrafo com a citação sai do contexto dos jogadores, como os que citam um termo secreto
         termos = termos + termos_de_referencia(nomes_ocultos_para_jogadores(termos))
@@ -581,9 +583,12 @@ def carregar_projeto(is_dm: bool = True):
         if not content_filtrado:
             continue
 
-        conteudo_total.append(formatar_bloco_contexto(f_path.name, content_filtrado))
+        documentos.append((f_path, content_filtrado))
 
-    return "\n\n".join(conteudo_total)
+    return documentos
+
+def carregar_projeto(is_dm: bool = True):
+    return "\n\n".join(formatar_bloco_contexto(arquivo.name, texto) for arquivo, texto in documentos_do_contexto(is_dm=is_dm))
 
 def montar_contexto_mundo(is_dm: bool = True) -> str:
     """Bundle completo do mundo (estrutura + índice + conteúdo filtrado), igual ao enviado às IAs."""

@@ -1,5 +1,5 @@
 """
-Estilo do cenário em quatro eixos e sistema de regras.
+Estilo do cenário em quatro eixos.
 
 Eixos (cada opção é um arquivo com descrição, diretrizes e exemplo de escrita):
   Gênero  — o tipo de história (fantasia épica, horror cósmico, mistério...)
@@ -17,12 +17,11 @@ from pathlib import Path
 import core.config as cfg
 import core.i18n as i18n
 import engine.project_utils as pu
-from core.i18n import t, tc
+from core.i18n import tc
 
 EIXOS = ("genero", "tom", "clima", "escrita")
 PASTAS_EIXO = {"genero": "Genero", "tom": "Tom", "clima": "Clima", "escrita": "Escrita"}
 PADROES = {"genero": "dark_fantasy", "tom": "sombrio", "clima": "opressivo", "escrita": "enciclopedico"}
-SISTEMAS_RPG = ["dnd5e", "tormenta20", "pf2e", "generico"]
 
 # Perfil antigo "Tom e Clima" (um único seletor) -> eixos novos
 _MIGRACAO_PERFIL = {
@@ -38,12 +37,6 @@ _LEGADO_TOM = {
     "Mistério & Investigação": "misterio",
     "Cyberpunk / Sci-Fi": "cyberpunk",
     "Nenhum / Neutro": "neutro",
-}
-_LEGADO_SISTEMA = {
-    "D&D 5e": "dnd5e",
-    "Tormenta20": "tormenta20",
-    "Pathfinder 2e": "pf2e",
-    "Generic / Regras Livres": "generico",
 }
 ARQUIVO_TOM_ANTIGO = "Tom_e_Clima.md"
 
@@ -143,27 +136,6 @@ def eh_tom_e_clima_gerado(texto: str) -> bool:
             if limpo == i18n.traduzir(f"style.conteudo.{perfil}", idioma, "").strip():
                 return True
     return False
-
-
-# ----------------------------------------------------------------------
-# SISTEMA DE REGRAS
-# ----------------------------------------------------------------------
-def _normalizar(valor, legado, validos, padrao_):
-    valor = legado.get(valor, valor)
-    return valor if valor in validos else padrao_
-
-
-def sistema_ativo() -> str:
-    return _normalizar(cfg.obter("rpg_sistema_ativo"), _LEGADO_SISTEMA, SISTEMAS_RPG, "dnd5e")
-
-
-def listar_sistemas() -> list:
-    return [(sid, t(f"style.sistema.{sid}")) for sid in SISTEMAS_RPG]
-
-
-def definir_sistema(sistema: str):
-    sistema = _normalizar(sistema, _LEGADO_SISTEMA, SISTEMAS_RPG, "dnd5e")
-    cfg.atualizar_configuracoes({"rpg_sistema_ativo": sistema})
 
 
 def aplicar_idioma():

@@ -21,26 +21,30 @@ challenge:
 
 ## ⚔️ Ficha de Combate
 - **Classe de Armadura:** [valor] ([tipo de armadura])
+- **Iniciativa:** [bônus] ([10 + bônus])
 - **Pontos de Vida:** [valor] ([dados de vida])
 - **Deslocamento:** [ex.: 9 m, voo 18 m]
 
-| FOR | DES | CON | INT | SAB | CAR |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| | FOR | DES | CON | INT | SAB | CAR |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Valor** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| **Resistência** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
-- **Testes de Resistência:** [ex.: Con +5]
 - **Perícias:** [ex.: Percepção +4]
 - **Resistências / Imunidades:** [ ]
 - **Sentidos:** [ex.: visão no escuro 18 m, Percepção passiva 14]
 - **Idiomas:** [ ]
-- **Nível de Desafio:** [ND] ([XP])
+- **Nível de Desafio:** [ND] — Bônus de Proficiência [ ]
 
 ### Traços
 - **[Nome do traço].** [Descrição.]
 
 ### Ações
-- **[Nome do ataque].** [Ataque corpo a corpo/à distância]: +[bônus] para acertar, alcance [ ], um alvo. *Acerto:* [dano] ([dados]) de dano [tipo].
-- **[Habilidade especial].** [Descrição, CD do teste de resistência e efeito.]
+- **[Nome do ataque].** *Jogada de Ataque [Corpo a Corpo/à Distância]:* +[bônus], alcance [ ]. *Acerto:* [média] ([dados]) de dano [tipo].
+- **[Habilidade especial].** *Teste de Resistência de [atributo]:* CD [ ], [quem é afetado]. *Falha:* [efeito]. *Sucesso:* [efeito].
+
+### Ações Bônus e Reações
+- **[Nome].** [Gatilho e efeito.]
 
 ## 🤫 Segredos
 - [O que só o Mestre sabe: origem, fraqueza escondida, quem a controla]

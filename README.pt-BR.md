@@ -29,7 +29,7 @@ Disponível em **português do Brasil** e **inglês**: a interface e tudo o que 
 * Salvamento automático, histórico de voltar/avançar e uma proteção que **nunca sobrescreve um arquivo que a IA acabou de alterar**.
 
 ### Ferramentas de IA (Google Gemini)
-* **Expander**: escreva `<-- TODO: o que você quer` em qualquer lugar e a IA preenche a lacuna usando o mundo inteiro como contexto; depois, um revisor confere a consistência antes de salvar.
+* **Expander**: escreva `<-- TODO: o que você quer` em qualquer lugar e a IA preenche a lacuna usando os arquivos ligados do seu mundo como contexto; depois, um revisor confere a consistência antes de salvar.
 * **Três níveis de pedidos à IA**: uma tag `<-- TODO:` para uma mudança pequena dentro do arquivo, **Melhorar com IA** para reescrever um arquivo inteiro e o **WorldBuilder** para montar uma campanha inteira.
 * **WorldBuilder**: escreva a sua ideia em poucos parágrafos e ele trabalha em três etapas, com a sua revisão entre elas: uma ficha de **Cânone** só do Mestre com os nomes, fatos e segredos oficiais (você edita), uma **lista do plano** (você marca, desmarca e edita os itens) e a **execução por fases** (mundo, lugares, pessoas, monstros, aventuras). Arquivos secretos ficam escondidos dos jogadores, e uma execução interrompida continua de onde parou.
 * **Conselho**: quatro agentes especialistas (Arquiteto, Cronista, a Voz dos NPCs, Tática & Caos) discutem um arquivo; você edita as visões deles e um Juiz Supremo escreve a versão final.
@@ -39,7 +39,9 @@ Disponível em **português do Brasil** e **inglês**: a interface e tudo o que 
 * **Interpretação (Teatro da Mente)**: crie personas para os seus NPCs a partir do contexto do mundo e converse com eles em personagem, com retratos gerados.
 * Todo arquivo que a IA altera é arquivado antes (`_v01`, `_v02`...). Botão direito → **Histórico de Versões** mostra todas as versões e restaura qualquer uma com um clique.
 * **Aba Requisições**: antes de qualquer pedido sobre um arquivo inteiro, ajuste os detalhes: estilo em quatro eixos (**Gênero, Tom, Clima, Estilo de escrita**), diretrizes extras, arquivos de referência, reescrever ou só acrescentar, profundidade, texto para jogadores, nível do grupo, criatividade e presets. Ela abre com os padrões do projeto.
-* **Fichas de combate** de NPCs e monstros no seu sistema de regras; no 5e o programa confere a matemática do SRD (modificadores, proficiência, XP).
+* **Fichas de combate** de NPCs e monstros nas regras de D&D 5e de 2024: a IA escolhe os ingredientes e o programa faz as contas (PV, bônus, dano médio, CDs, proficiência).
+* **Tabela de poder e patamares lendários**: a força das criaturas segue uma tabela por ND, e qualquer uma pode ser Elite, Chefe, Lendária ou Épica, com ações lendárias, mesmo com ND baixo.
+* **Encontros equilibrados**: a IA segue uma tabela de ND contra o nível do grupo, e a aventura mostra a dificuldade de cada luta (de Trivial a Impossível).
 * **Notas do Mestre**: guarde ideias do Silent e depoimentos da Interpretação numa seção secreta de qualquer arquivo. Todas as ferramentas de IA as levam em conta, e o **Conselho** usa os depoimentos como a voz real dos NPCs.
 
 ### Bot do Discord
@@ -53,7 +55,7 @@ Disponível em **português do Brasil** e **inglês**: a interface e tudo o que 
 ### E mais
 * **Livro do Cenário**: o projeto inteiro em um único HTML com índice e links (imprima como PDF).
 * **Relatório de tamanho do projeto**: tokens por pasta e arquivo, nos contextos do Mestre e dos jogadores.
-* **Backups** em `.zip`, **verificação de atualizações** ao abrir, perfis de tom e clima e escolha do sistema de regras (5e, Tormenta20, Pathfinder 2e ou genérico).
+* **Backups** em `.zip`, **verificação de atualizações** ao abrir, e perfis de tom e clima.
 * Credenciais guardadas no **Gerenciador de Credenciais do Windows**, nunca em arquivos de texto.
 * Minimiza para a bandeja do sistema com pouco uso de memória enquanto o bot continua rodando.
 
@@ -176,13 +178,13 @@ Para conferir o build em um Windows limpo, rode **Actions → Release → Run wo
 
 O Silent Multiverse é uma ferramenta independente e não oficial, feita por fãs. **Não é afiliada, endossada, patrocinada nem aprovada pela Wizards of the Coast LLC**.
 
-*Dungeons & Dragons* e *D&D* são marcas da Wizards of the Coast LLC. *Tormenta20* é marca da Jambô Editora. *Pathfinder* é marca da Paizo Inc. Esses nomes são usados apenas para indicar compatibilidade de regras. O programa não contém textos de regras nem conteúdo desses jogos.
+*Dungeons & Dragons* e *D&D* são marcas da Wizards of the Coast LLC. Esses nomes são usados apenas para indicar compatibilidade de regras. O programa não contém textos de regras nem conteúdo do jogo.
 
-As referências às regras da quinta edição (5e) seguem o System Reference Document 5.1:
+As referências às regras da quinta edição (5e) seguem o System Reference Document 5.2:
 
-> This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+> This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-(Tradução: esta obra inclui material do System Reference Document 5.1 da Wizards of the Coast LLC, licenciado sob a Creative Commons Atribuição 4.0 Internacional.)
+(Tradução: esta obra inclui material do System Reference Document 5.2 da Wizards of the Coast LLC, licenciado sob a Creative Commons Atribuição 4.0 Internacional.)
 
 O conteúdo gerado pela IA é responsabilidade do usuário. Silent é um personagem original deste programa.
 

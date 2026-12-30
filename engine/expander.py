@@ -9,10 +9,11 @@ from pydantic import BaseModel, Field
 
 import core.ai_utils as au
 import core.eventos as ev
+import engine.contexto as contexto
 import engine.esquemas as esquemas
 import engine.notas as notas
 import engine.project_utils as pu
-from core.i18n import t
+from core.i18n import t, tc
 from core.prompts import carregar_prompt
 from engine.historico import arquivar_versao_para_historico, obter_proximo_caminho_historico  # noqa: F401 (usados por outros módulos)
 
@@ -144,8 +145,11 @@ def processar_arquivo_unico(path):
 
         titulo = re.sub(r'_v\d+$', '', arquivo.stem.lower())
         instrucoes = carregar_prompt("expander_sistema", projeto=pu.PASTA_PROJETO, estilo=carregar_diretrizes_estilo())
+        # Com o contexto por conexões, os vizinhos e os relacionados já vão inteiros no contexto do mundo
+        no_mundo = tc("contexto.no_mundo") if contexto.ligado() else ""
         prompt = carregar_prompt(
-            "expander_usuario", contexto_local=_contexto_local(arquivo), relacionados=obter_arquivos_relacionados(titulo),
+            "expander_usuario", contexto_local=no_mundo or _contexto_local(arquivo),
+            relacionados=no_mundo or obter_arquivos_relacionados(titulo),
             arquivo=arquivo.name, conteudo=corpo, tag=tag_encontrada, notas=notas.bloco_para_prompt(arquivo, secao_notas))
 
         try:
@@ -154,7 +158,8 @@ def processar_arquivo_unico(path):
 
             # --- ETAPA 1: GERAÇÃO CRIATIVA (ESCRITOR) ---
             ev.log(t("expander.log_gerando", nome=arquivo.name))
-            texto_bruto = au.ask_ai(contents=prompt, system_instruction=instrucoes, temperature=0.7)
+            texto_bruto = au.ask_ai(contents=prompt, system_instruction=instrucoes, temperature=0.7,
+                                    foco=contexto.foco_do_arquivo(arquivo))
             if not texto_bruto or not str(texto_bruto).strip():
                 ev.log(t("expander.log_vazio", nome=arquivo.name))
                 return
@@ -166,7 +171,8 @@ def processar_arquivo_unico(path):
                 revisao = au.ask_ai(
                     contents=carregar_prompt("expander_revisao_usuario", projeto=pu.PASTA_PROJETO, texto=texto_bruto_limpo),
                     system_instruction=carregar_prompt("expander_revisao_sistema"),
-                    temperature=0.1, response_schema=RevisaoLore, use_world_context=True)
+                    temperature=0.1, response_schema=RevisaoLore, use_world_context=True,
+                    foco=contexto.foco_do_arquivo(arquivo, texto_bruto_limpo))
                 revisao_obj = RevisaoLore.model_validate_json(remover_markdown_fences(str(revisao)))
                 ev.log(t("expander.log_parecer", nome=arquivo.name,
                          status=t("expander.aprovado") if revisao_obj.aprovado else t("expander.corrigido"),

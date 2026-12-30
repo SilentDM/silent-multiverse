@@ -20,7 +20,7 @@ def _obter_implementacao():
     return impl
 
 def ask_ai(contents=None, system_instruction=None, temperature=None, response_schema=None, use_world_context=True,  is_dm=True,
-           imagens=None):
+           imagens=None, foco=None):
     """
     Ponto único de entrada para QUALQUER parte do programa que precise
     perguntar algo para a IA (memory.py, wbuilder.py, expander.py, dbot.py, gui.py).
@@ -35,6 +35,9 @@ def ask_ai(contents=None, system_instruction=None, temperature=None, response_sc
     - acrescenta às instruções de sistema "responda sempre em <idioma ativo>";
     - troca o response_schema por uma cópia com as descrições dos campos traduzidas.
 
+    'foco' (engine.contexto.Foco) diz de onde a chamada parte: em vez do mundo inteiro vão os arquivos ligados
+    a ela e o resumo do resto. Sem foco (Auditoria de Lore), vai o mundo inteiro.
+
     'imagens' é uma lista opcional de {"mime": "image/png", "dados": bytes} enviada junto com o texto.
     """
     import core.prompts as prompts
@@ -44,6 +47,11 @@ def ask_ai(contents=None, system_instruction=None, temperature=None, response_sc
         response_schema = prompts.schema_localizado(response_schema)
 
     extras = {"imagens": imagens} if imagens else {}      # só o Gemini recebe imagens
+    if use_world_context and foco is not None:
+        import engine.contexto as contexto
+        pronto = contexto.para_a_chamada(foco, is_dm)
+        if pronto:
+            extras["contexto_pronto"] = pronto
     return _obter_implementacao()(
         contents=contents,
         system_instruction=system_instruction,

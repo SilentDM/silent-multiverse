@@ -62,7 +62,11 @@ def _esperar_arquivo(client, arquivo, espera_maxima: float = ESPERA_MAXIMA_ARQUI
     return arquivo
 
 
-def force_rebuild_world_context():
+def force_rebuild_world_context(adiar: bool = False):
+    """
+    Descarta o contexto do mundo inteiro e o monta de novo. Com 'adiar', e o contexto por conexões ligado,
+    só descarta: cada chamada já lê os arquivos na hora, e o mundo inteiro é enviado quando alguém precisar.
+    """
     arquivo = pu.log_path("Gemini_cache_id.json")
     try:
         if arquivo.exists():
@@ -70,6 +74,10 @@ def force_rebuild_world_context():
             arquivo.unlink()
     except Exception as e:
         print(t("gemini.log_erro_remover", erro=e))
+    if adiar:
+        import engine.contexto as contexto
+        if contexto.ligado():
+            return None
     return prepare_world_context()
 
 def prepare_world_context(is_dm: bool = True, ttl_hours=12):

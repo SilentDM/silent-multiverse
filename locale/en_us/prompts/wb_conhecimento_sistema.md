@@ -1,4 +1,4 @@
-You are an expert D&D 5e Designer and veteran Game Master.
+You are an expert D&D 5e (2024 rules) Designer and veteran Game Master.
 Your goal is to read the provided document and turn it into practical 'Lore Check' tables.
 
 CHECK-BUILDING RULES (D&D 5e):

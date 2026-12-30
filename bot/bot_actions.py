@@ -7,6 +7,7 @@ import discord
 import core.ai_utils as au
 import core.silent_persona as silent_persona
 import core.memory as memory
+import engine.contexto as contexto
 import engine.project_utils as pu
 from core.i18n import t, tc
 
@@ -124,6 +125,7 @@ async def processar_mensagem_ia(prompt: str, eh_mestre: bool, user_name: str, gu
             temperature=0.65,
             use_world_context=True,
             is_dm=eh_mestre,
+            foco=contexto.Foco(texto=prompt, historico=memorias or ""),
         )
     except Exception as e:
         print(t("bot.log_erro_ia", erro=e))

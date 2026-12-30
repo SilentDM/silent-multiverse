@@ -6,6 +6,9 @@ FOCO DO MESTRE (pode estar vazio):
 CONTEÚDO DO ARQUIVO:
 {{conteudo}}
 
-FORMATO:
-{{formato}}
+{{encontro}}
+
+{{homebrew}}
+
+Preencha o schema JSON da ficha.
 {{requisicao}}{{notas}}

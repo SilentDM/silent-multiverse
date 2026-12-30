@@ -272,9 +272,6 @@ class PaginaOpcoes(PaginaBase):
             self._rotulo(secao, t(f"req.eixo.{eixo}"), negrito=True)
             self._combo(secao, opcoes, atual, lambda ident, e=eixo: self._mudar_estilo(e, ident))
 
-        secao = coluna.nova_secao(t("options.sistema_titulo"), t("options.sistema_texto"))
-        self._combo(secao, estilo.listar_sistemas(), estilo.sistema_ativo(), self._mudar_sistema)
-
         secao = coluna.nova_secao(t("options.segredos_titulo"), t("options.segredos_texto"))
         self._rotulo(secao, t("options.segredos_rotulo"), negrito=True)
         self._entrada_salva(secao, "termos_secretos", cfg.obter("termos_secretos", ""),
@@ -286,12 +283,18 @@ class PaginaOpcoes(PaginaBase):
         ttk.Checkbutton(secao, text=t("options.auto_texto"), variable=self.var_auto,
                         command=self._mudar_auto).pack(anchor=tk.W, padx=12, pady=(10, 12))
 
+        secao = coluna.nova_secao(t("options.contexto_titulo"), t("options.contexto_texto"))
+        self.var_contexto = tk.BooleanVar(value=bool(cfg.obter("contexto_por_conexoes", True)))
+        ttk.Checkbutton(secao, text=t("options.contexto_ligado"), variable=self.var_contexto,
+                        command=self._mudar_contexto).pack(anchor=tk.W, padx=12, pady=(10, 4))
+        self._dica(secao, t("options.contexto_dica"))
+
     def _mudar_estilo(self, eixo, ident):
         acoes.definir_estilo_do_projeto(eixo, ident)
         self._salvo()
 
-    def _mudar_sistema(self, sistema_rpg):
-        estilo.definir_sistema(sistema_rpg)
+    def _mudar_contexto(self):
+        cfg.atualizar_configuracoes({"contexto_por_conexoes": bool(self.var_contexto.get())})
         self._salvo()
 
     def _mudar_auto(self):

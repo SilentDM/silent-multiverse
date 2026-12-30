@@ -41,6 +41,7 @@ def ask_ai(
     response_schema: Optional[Type[BaseModel]] = None,
     use_world_context: Optional[bool] = True,
     is_dm: Optional[bool] = True,
+    contexto_pronto: Optional[str] = None,
     **kwargs
 ) -> str:
     """
@@ -63,7 +64,7 @@ def ask_ai(
     # de contexto do lado do provedor.
     instrucao_final = system_instruction
     if use_world_context:
-        contexto_mundo = _montar_contexto_mundo(is_dm=is_dm)
+        contexto_mundo = contexto_pronto or _montar_contexto_mundo(is_dm=is_dm)
         if contexto_mundo:
             instrucao_final = (
                 f"{system_instruction}\n\n"

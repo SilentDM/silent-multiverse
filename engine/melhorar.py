@@ -11,6 +11,7 @@ from pathlib import Path
 import core.ai_utils as au
 import core.eventos as ev
 import core.propriedades as propriedades
+import engine.contexto as contexto
 import engine.esquemas as esquemas
 import engine.expander as ex
 import engine.historico as hist
@@ -48,7 +49,8 @@ def melhorar_arquivo(caminho, objetivo: str = None, canon: str = None, requisica
                                      propriedades=esquemas.bloco_prompt(original)),
             system_instruction=carregar_prompt("melhorar_sistema", arquivo=arquivo.name, objetivo=objetivo,
                                                estilo=ex.carregar_diretrizes_estilo(escolhas)),
-            temperature=requisicao.temperatura(0.4) if requisicao else 0.4)
+            temperature=requisicao.temperatura(0.4) if requisicao else 0.4,
+            foco=contexto.foco_do_arquivo(arquivo, objetivo, requisicao))
         if not texto or not str(texto).strip():
             ev.log(t("wb.log_retorno_vazio", nome=arquivo.name))
             return False
