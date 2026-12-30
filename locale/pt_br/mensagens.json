@@ -236,5 +236,7 @@
   "foundry.log_desligada": "🎲 Ponte do Foundry desligada.",
   "gemini.teste_vazio": "O modelo respondeu vazio.",
   "foundry.fonte_homebrew": "Fonte: {fonte}",
-  "foundry.log_homebrew_ativada": "🎲 Fonte de homebrew baixada: {fonte}"
+  "foundry.log_homebrew_ativada": "🎲 Fonte de homebrew baixada: {fonte}",
+  "foundry.vendedor_contexto": "FICHA DE UMA PESSOA DA LOJA: monte a ficha só de {nome}, que trabalha em {loja}. O resto do arquivo é contexto: use apenas o que for sobre {nome} (aparência, papel, segredos e crimes dele).",
+  "foundry.erro_pessoa": "{nome} não aparece mais na loja {loja}. Recarregue a lista no Foundry."
 }
