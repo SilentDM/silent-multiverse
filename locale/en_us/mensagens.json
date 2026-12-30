@@ -236,5 +236,7 @@
   "foundry.log_desligada": "🎲 Foundry bridge off.",
   "gemini.teste_vazio": "The model answered with nothing.",
   "foundry.fonte_homebrew": "Source: {fonte}",
-  "foundry.log_homebrew_ativada": "🎲 Homebrew source downloaded: {fonte}"
+  "foundry.log_homebrew_ativada": "🎲 Homebrew source downloaded: {fonte}",
+  "foundry.vendedor_contexto": "STATBLOCK FOR ONE PERSON FROM THE SHOP: build the statblock only for {nome}, who works at {loja}. The rest of the file is context: use only what is about {nome} (appearance, role, their secrets and crimes).",
+  "foundry.erro_pessoa": "{nome} is no longer listed in the shop {loja}. Reload the list in Foundry."
 }
