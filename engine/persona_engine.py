@@ -4,6 +4,7 @@ import engine.project_utils as pu
 import core.ai_utils as au
 from core.i18n import t, tc
 from core.prompts import carregar_prompt
+import engine.contexto as contexto
 import engine.expander as ex
 from engine.persona_schemas import PersonaRoleplay, persona_para_markdown
 
@@ -52,6 +53,7 @@ def forjar_nova_persona(nome_personagem: str, descricao_direta: str) -> str:
         temperature=0.65,
         response_schema=PersonaRoleplay,
         use_world_context=True,
+        foco=contexto.foco_do_personagem(nome_personagem, descricao_direta),
     )
     persona_obj = PersonaRoleplay.model_validate_json(ex.remover_markdown_fences(str(resposta_raw)))
     # O nome do arquivo (e da persona na lista) é a versão segura do nome devolvido pela IA
@@ -88,6 +90,7 @@ def dialogar_com_persona(nome_persona: str, prompt_usuario: str) -> str:
         system_instruction=instrucoes,
         temperature=0.75,
         use_world_context=True,
+        foco=contexto.foco_do_personagem(dados.get("nome"), prompt_usuario, historico_txt),
     )
     resposta = str(resposta).strip()
     # Relê antes de gravar: a ficha pode ter sido editada enquanto a IA respondia

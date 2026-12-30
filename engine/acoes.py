@@ -256,7 +256,7 @@ def trocar_projeto(caminho: str) -> str:
     """Ativa outro projeto e reconstrói o contexto do mundo em segundo plano. Devolve o nome."""
     pu.definir_projeto_ativo(caminho)
     ev.log(t("acoes.log_projeto_trocado", caminho=pu.CAMINHO_PROJETO))
-    reconstruir_contexto()
+    _iniciar("contexto", lambda: cg.force_rebuild_world_context(adiar=True))
     return pu.PASTA_PROJETO
 
 

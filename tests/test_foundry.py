@@ -166,6 +166,76 @@ class TestePonte(unittest.TestCase):
         self.assertIn("X-Silent-Token", resposta.getheader("Access-Control-Allow-Headers"))
 
 
+LOJA_COM_EQUIPE = """---
+tipo: loja
+---
+# Forja de Brasa
+
+## 👤 O Dono
+* **Nome e Raça/Gênero:** [[Borin]], Anão, Masculino.
+* **Aparência:** Caolho.
+
+## 👥 Ajudantes / Equipe
+### [[Tessa Brasa]]
+* **Função:** Aprendiz.
+### Kael – O Mudo *(espião)*
+* **Função:** Carregador. 🤫 Rouba carvão.
+
+## 🪙 Produtos & Preços
+| Item | Preço |
+"""
+
+
+class TesteVendedores(unittest.TestCase):
+    def setUp(self):
+        usar_idioma("pt_br")
+        self.raiz = novo_projeto({
+            "Lojas/Forja de Brasa.md": LOJA_COM_EQUIPE,
+            "NPCs_Tavernas/Borin.md": "# Borin\nTaverneiro.",
+            "Reino.md": "# Reino",
+        })
+        (self.raiz / "Lojas" / "Tessa Brasa.webp").write_bytes(b"RIFF webp")
+
+    def tearDown(self):
+        apagar(self.raiz)
+
+    def test_pessoas_da_loja(self):
+        import engine.vendedores as vendedores
+        nomes = [p["nome"] for p in vendedores.pessoas(LOJA_COM_EQUIPE)]
+        self.assertEqual(nomes, ["Borin", "Tessa Brasa", "Kael"])
+        self.assertIn("Rouba carvão", vendedores.texto_da_pessoa(LOJA_COM_EQUIPE, "kael"))
+        self.assertIsNone(vendedores.texto_da_pessoa(LOJA_COM_EQUIPE, "Ninguém"))
+        self.assertEqual(vendedores.separar("Lojas/Forja de Brasa.md#Kael"), ("Lojas/Forja de Brasa.md", "Kael"))
+        self.assertEqual(vendedores.separar("NPCs/Borin.md"), ("NPCs/Borin.md", None))
+
+    def test_listagem_inclui_os_vendedores(self):
+        itens = {i["arquivo"]: i for i in fvtt.listar_arquivos()}
+        self.assertTrue(itens["NPCs_Tavernas/Borin.md"]["npc"])                       # pasta com complemento
+        self.assertEqual(itens["NPCs_Tavernas/Borin.md"]["loja_origem"], "Lojas/Forja de Brasa.md")
+        self.assertNotIn("Lojas/Forja de Brasa.md#Borin", itens)                       # já tem arquivo próprio
+        tessa = itens["Lojas/Forja de Brasa.md#Tessa Brasa"]
+        self.assertTrue(tessa["npc"] and not tessa["loja"])
+        self.assertEqual(tessa["pasta"], "Lojas/Forja de Brasa")
+        self.assertEqual(tessa["imagem"], "Lojas/Tessa Brasa.webp")
+        self.assertIn("Lojas/Forja de Brasa.md#Kael", itens)
+        self.assertTrue(itens["Lojas/Forja de Brasa.md"]["loja"])
+
+    def test_ficha_do_vendedor(self):
+        with ia_falsa(resposta_ia) as ia:
+            ficha = fvtt.gerar_ficha("Lojas/Forja de Brasa.md#Kael")
+            self.assertEqual(ficha["fonte"], "Lojas/Forja de Brasa.md#Kael")
+            self.assertIn("Kael", ia.ultima["contents"])
+            self.assertIn("Forja de Brasa", ia.ultima["contents"])
+            fvtt.gerar_ficha("Lojas/Forja de Brasa.md#Tessa Brasa")                  # cache separado por pessoa
+            self.assertEqual(len(ia.chamadas), 2)
+            fvtt.gerar_ficha("Lojas/Forja de Brasa.md#Kael")
+            self.assertEqual(len(ia.chamadas), 2)
+        with self.assertRaises(fvtt.ErroFoundry):
+            fvtt.gerar_ficha("Lojas/Forja de Brasa.md#Ninguém")
+        with self.assertRaises(fvtt.ErroFoundry):
+            fvtt.gerar_ficha("../fora.md#Kael")
+
+
 class TesteModulo(unittest.TestCase):
     def test_versao_do_silentmodule_instalado(self):
         dados = Path(tempfile.mkdtemp(prefix="foundry_", dir=PASTA_TEMP))

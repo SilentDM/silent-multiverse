@@ -27,6 +27,7 @@ import core.ai_utils as au
 import core.cache_gemini as cg
 import core.config as st
 import core.eventos as ev
+import engine.contexto as contexto
 import engine.expander as ex
 import engine.geradores as geradores
 import engine.historico as hist
@@ -257,12 +258,14 @@ def _nome_seguro(texto: str) -> str:
 
 def gerar_canon(objetivo: str = None) -> str:
     """Etapa 1. Escreve o cânone e devolve o caminho absoluto do arquivo."""
-    objetivo = (objetivo or "").strip() or tc("wb.objetivo_padrao")
+    ideia = (objetivo or "").strip()
+    objetivo = ideia or tc("wb.objetivo_padrao")
     ev.log(t("wb.log_canon_inicio"))
     resposta = au.ask_ai(
         contents=carregar_prompt("wb_canon_usuario", objetivo=objetivo),
         system_instruction=carregar_prompt("wb_canon_sistema", estilo=ex.carregar_diretrizes_estilo()),
-        temperature=0.6, response_schema=CanonCampanha, use_world_context=True)
+        temperature=0.6, response_schema=CanonCampanha, use_world_context=True,
+        foco=contexto.Foco(texto=ideia) if ideia else None)      # sem ideia escrita, a IA olha o mundo inteiro
     if not resposta:
         raise ErroWorldBuilder(t("wb.erro_resposta_vazia"))
     canon = CanonCampanha.model_validate_json(ex.remover_markdown_fences(str(resposta)))
@@ -381,7 +384,7 @@ def _planejar(sessao: dict, prompt_sistema: str, pedido: str) -> list:
         max_acoes=max_acoes(), generos=generos, genero_padrao=estilo.padrao("genero"),
         restricao_pastas="" if tipo_permitido("CreateFolder") else carregar_prompt("wb_planner_restricao_pastas"))
     resposta = au.ask_ai(contents=pedido, system_instruction=instrucao, temperature=0.3,
-                         response_schema=ActionPlan, use_world_context=True)
+                         response_schema=ActionPlan, use_world_context=True, foco=contexto.Foco(texto=pedido))
     if not resposta:
         raise ErroWorldBuilder(t("wb.erro_resposta_vazia"))
     plano = ActionPlan.model_validate_json(ex.remover_markdown_fences(str(resposta)))
@@ -543,7 +546,7 @@ def executar_plano() -> dict:
             fase_atual = item["fase"]
             ev.log(t("wb.log_fase", fase=t(f"wb.fase.{fase_atual}")))
             ev.log(t("wb.log_reconstruindo"))
-            cg.force_rebuild_world_context()      # a fase vê o que as anteriores (e o Mestre) escreveram
+            cg.force_rebuild_world_context(adiar=True)      # a fase vê o que as anteriores (e o Mestre) escreveram
 
         item["estado"] = "executando"
         ev.emitir("wb.acao", {"indice": indice, "estado": "executando"})
@@ -565,7 +568,7 @@ def executar_plano() -> dict:
 
     if tocados:
         ev.log(t("wb.log_reconstruindo"))
-        cg.force_rebuild_world_context()
+        cg.force_rebuild_world_context(adiar=True)
     resumo = {"concluidas": len(tocados) + sum(1 for i in ordem if plano[i]["type"] == "CreateFolder"
                                                 and plano[i]["estado"] == "concluida"),
               "falhas": falhas, "interrompido": interrompido, "arquivos": [caminho_relativo(c) for c in tocados],

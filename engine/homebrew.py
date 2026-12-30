@@ -1,5 +1,5 @@
 """
-Homebrew da comunidade do 5etools (repositório TheGiddyLimit/homebrew) para enriquecer as fichas do Foundry.
+Homebrew da comunidade do 5etools (repositório TheGiddyLimit/homebrew) para enriquecer as fichas (as do Foundry e as dos arquivos).
 
 Nada de homebrew vem com o programa: o Mestre escolhe as fontes em Opções → Foundry e só elas são baixadas,
 para este PC (.silent_data/homebrew). Na hora de montar uma ficha, as raças, sub-raças, habilidades de
@@ -16,6 +16,7 @@ from pathlib import Path
 
 import core.config as cfg
 import engine.project_utils as pu
+from core.prompts import carregar_prompt
 
 ENDERECO = "https://raw.githubusercontent.com/TheGiddyLimit/homebrew/master/"
 INDICE = "_generated/index-props.json"
@@ -362,3 +363,9 @@ def texto_para_prompt(opcoes: list) -> str:
             origem = f"habilidade de {opcao['criatura']}" + (f", ND {opcao['nd']}" if opcao.get("nd") else "")
         blocos.append(f"- {opcao['nome']} ({origem}; {opcao['ativacao']}) [fonte: {opcao['credito']}]\n  {texto}")
     return "\n".join(blocos)
+
+
+def bloco_para_prompt(texto_npc: str) -> str:
+    """O bloco de opções homebrew para o prompt da ficha (vazio sem fontes escolhidas ou sem nada relacionado)."""
+    opcoes = candidatos(texto_npc)
+    return carregar_prompt("foundry_homebrew", opcoes=texto_para_prompt(opcoes)) if opcoes else ""

@@ -115,6 +115,12 @@ def apelidos(texto: str) -> list:
     return lista(texto, "aliases") + lista(texto, "alias")
 
 
+def sempre_no_contexto(texto: str) -> bool:
+    """True se o arquivo é o básico da história ("contexto: sempre" / "context: always"): vai em toda chamada de IA."""
+    valores = lista(texto, "contexto") + lista(texto, "context")
+    return any(v.lower() in ("sempre", "always") for v in valores)
+
+
 def corpo_limpo(texto: str) -> str:
     """O texto sem o bloco YAML e sem as linhas antigas de status (para o livro e a pré-visualização)."""
     _, corpo = separar(texto)

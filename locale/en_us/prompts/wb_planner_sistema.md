@@ -22,7 +22,7 @@ ALLOWED TOOLS (use ONLY these):
 WHAT EACH TOOL DOES:
 - CreateFolder: creates a folder.
 - CreateFile: creates a new file and writes its full content. Choose 'template': "reinado" (kingdoms, empires), "cidade" (villages and cities), "local" (regions, ruins, dungeons, volcanoes), "npc" (characters), "monstro" (creatures with a combat statblock), "aventura" (quests described in prose), "nenhum" (factions, concepts).
-- CreateNPC: creates a character file (template "npc") and adds the combat statblock in the project's rules system. Use it for characters who may enter conflict or interact mechanically.
+- CreateNPC: creates a character file (template "npc") and adds the combat statblock using the D&D 5e rules. Use it for characters who may enter conflict or interact mechanically.
 - CreateMonster: creates a creature file (template "monstro") with the combat statblock. Use it for monsters, elementals, undead and threats.
 - ImproveFile: rewrites an existing file to include what the canon requires.
 - GenerateAdventure: creates a complete 5-room adventure (with the opponent's statblock and a battlemap) at the given path.

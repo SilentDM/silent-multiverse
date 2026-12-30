@@ -1,6 +1,10 @@
 from pydantic import BaseModel, Field
 from typing import List, Optional
 
+import engine.encontros as encontros
+import engine.srd_monstros as srd_monstros
+from engine.fichas import FichaCombate5e, corpo_da_ficha, normalizar_nd
+
 # --- SUB-SCHEMAS DE MECÂNICAS ---
 
 class TabelaResultadosD20(BaseModel):
@@ -12,27 +16,12 @@ class TabelaResultadosD20(BaseModel):
     de_16_a_20_excelente: str = Field(description="Consequência para rolagem 16 a 20: sucesso rápido com vantagem tática")
     acima_21_critico: str = Field(description="Consequência para rolagem 21+: revelação extraordinária, atalho ou segredo")
 
-class AtributosDND(BaseModel):
-    forca: str = Field(default="10 (+0)", description="Ex: 16 (+3)")
-    destreza: str = Field(default="10 (+0)", description="Ex: 14 (+2)")
-    constituicao: str = Field(default="10 (+0)", description="Ex: 14 (+2)")
-    inteligencia: str = Field(default="10 (+0)", description="Ex: 10 (+0)")
-    sabedoria: str = Field(default="10 (+0)", description="Ex: 12 (+1)")
-    carisma: str = Field(default="10 (+0)", description="Ex: 8 (-1)")
-
-class StatblockDND(BaseModel):
-    nome: str = Field(description="Nome da criatura/NPC")
-    tipo_e_alinhamento: str = Field(description="Ex: Humanoide Médio (Humano), Neutro e Mau")
-    ca: int = Field(description="Classe de Armadura")
-    pv: str = Field(description="Pontos de vida com fórmula (ex: 45 (6d8 + 18))")
-    deslocamento: str = Field(default="9m", description="Ex: 9m, voo 18m")
-    atributos: AtributosDND = Field(default_factory=AtributosDND)
-    pericias: str = Field(default="Nenhuma", description="Ex: Percepção +4, Furtividade +5")
-    sentidos: str = Field(default="Percepção passiva 10", description="Ex: Visão no escuro 18m, Percepção passiva 14")
-    nd_e_xp: str = Field(description="Ex: ND 2 (450 XP)")
-    ataque_multiplo: Optional[str] = Field(None, description="Descrição do ataque múltiplo, se houver")
-    ataque_principal: str = Field(description="Nome, bônus e dano do ataque principal")
-    habilidade_especial: Optional[str] = Field(None, description="Habilidade passiva ou magia inata marcante")
+class GrupoInimigos(BaseModel):
+    nome: str = Field(description="Nome do inimigo neste mundo (ex.: Cultista da Cinza)")
+    quantidade: int = Field(description="Quantas criaturas iguais há no encontro")
+    nivel_de_desafio: str = Field(description="Nível de Desafio de cada criatura: 0, 1/8, 1/4, 1/2 ou 1 a 30")
+    base_srd: str = Field(default="", description="Nome exato, em inglês, da criatura do SRD 5.2 cuja ficha o Mestre usa (ex.: Cultist, Skeleton)")
+    papel: str = Field(description="O que fazem na luta: posição, tática e quando fogem ou se rendem, em uma frase")
 
 # --- AS 5 SALAS DA DUNGEON ---
 
@@ -40,6 +29,7 @@ class Sala1Guardiao(BaseModel):
     titulo_sala: str = Field(description="Nome da sala de entrada")
     narracao: str = Field(description="Texto sensorial imersivo de apresentação")
     ameaca_inicial: str = Field(description="Sentinelas, terreno perigoso ou armadilha de entrada")
+    inimigos: List[GrupoInimigos] = Field(default_factory=list, description="Sentinelas desta sala (vazio se a ameaça é terreno ou armadilha)")
     teste_d20: TabelaResultadosD20
 
 class Sala2Enigma(BaseModel):
@@ -60,7 +50,8 @@ class Sala3Reviravolta(BaseModel):
 class Sala4Climax(BaseModel):
     titulo_sala: str = Field(description="Nome do covil/câmara do combate principal")
     narracao: str = Field(description="Descrição épica e opressiva do confronto final")
-    efeito_ambiental_covil: str = Field(description="Ação do covil que dispara na Iniciativa 20 a cada rodada")
+    efeito_ambiental_covil: str = Field(description="Como o covil interfere na luta: quando acontece, quem afeta, CD e efeito")
+    capangas: List[GrupoInimigos] = Field(default_factory=list, description="Aliados que lutam ao lado do oponente principal (vazio se ele luta sozinho)")
     interacao_dinamica: str = Field(description="Elementos do cenário que os jogadores podem destruir ou usar")
     teste_d20: TabelaResultadosD20
     mapa_imagem: Optional[str] = Field(default=None, description="Nome do arquivo da imagem gerada do battlemap")
@@ -77,13 +68,14 @@ class Sala5Consequencias(BaseModel):
 
 class ModuloAventura5Rooms(BaseModel):
     titulo_aventura: str = Field(description="Nome épico da Aventura")
-    nivel_recomendado: str = Field(description="Ex: 4 Personagens de 3º Nível")
+    nivel_grupo: int = Field(description="Nível dos personagens (1 a 20)")
+    numero_personagens: int = Field(description="Quantidade de personagens no grupo")
     premissa_e_gancho: str = Field(description="Resumo do conflito central e gancho de engajamento")
     localizacao_mundo: str = Field(description="Nome da região ou cidade do projeto (use [[Wikilink]])")
     tom_e_atmosfera: str = Field(description="Clima sensorial e tom do local")
     relogio_de_eventos: str = Field(description="Consequência de demorar ou fazer descanso longo")
     
-    oponente_principal: StatblockDND = Field(description="Ficha completa do chefe ou antagonista")
+    oponente_principal: FichaCombate5e = Field(description="Ficha completa do chefe ou antagonista")
     
     sala1: Sala1Guardiao
     sala2: Sala2Enigma
@@ -114,6 +106,32 @@ def _narracao(linhas, texto):
         linhas.append(f"> {linha}")
 
 
+def _inimigos(grupos: List[GrupoInimigos]) -> list:
+    from core.i18n import tc
+    linhas = []
+    for grupo in grupos:
+        nd = tc("encontro.nd", nd=normalizar_nd(grupo.nivel_de_desafio))
+        if grupo.base_srd.strip():
+            conhecida = srd_monstros.buscar(grupo.base_srd)
+            nd += "; " + tc("encontro.base" if conhecida else "encontro.base_fora", nome=grupo.base_srd.strip())
+        linhas.append(f"  - **{max(1, grupo.quantidade)}× {grupo.nome}** ({nd}): {grupo.papel}")
+    return linhas
+
+
+def encontros_da_aventura(adv: ModuloAventura5Rooms) -> dict:
+    """{'sala1': [(ND, quantidade)], 'sala4': [...]}: o chefe e os capangas contam juntos no clímax."""
+    def pares(grupos):
+        return [(g.nivel_de_desafio, g.quantidade) for g in grupos]
+    return {"sala1": pares(adv.sala1.inimigos),
+            "sala4": [(adv.oponente_principal.nivel_de_desafio, 1)] + pares(adv.sala4.capangas)}
+
+
+def _dificuldade(adv: ModuloAventura5Rooms, sala: str) -> str:
+    from core.i18n import tc
+    criaturas = encontros_da_aventura(adv)[sala]
+    return f"- **{tc('encontro.titulo')}:** " + encontros.frase(criaturas, adv.nivel_grupo, adv.numero_personagens)
+
+
 def aventura_5rooms_para_markdown(adv: ModuloAventura5Rooms) -> str:
     """Módulo de aventura em Markdown (com callouts do Obsidian), no idioma ativo."""
     from core.i18n import tc
@@ -122,7 +140,7 @@ def aventura_5rooms_para_markdown(adv: ModuloAventura5Rooms) -> str:
         tc("md.aventura.fm_tipo"),
         tc("marcador.rascunho"),
         tc("md.aventura.fm_sistema"),
-        f"{tc('md.aventura.fm_nivel')}: \"{adv.nivel_recomendado}\"",
+        f"{tc('md.aventura.fm_nivel')}: \"{encontros.texto_do_grupo(adv.numero_personagens, adv.nivel_grupo)}\"",
         "---\n",
         f"# {adv.titulo_aventura}\n",
         tc("md.aventura.visao_geral"),
@@ -133,36 +151,18 @@ def aventura_5rooms_para_markdown(adv: ModuloAventura5Rooms) -> str:
         "---\n",
     ]
 
-    op, at = adv.oponente_principal, adv.oponente_principal.atributos
-    linhas += [
-        tc("md.aventura.oponentes") + "\n",
-        tc("md.aventura.vilao", nome=op.nome),
-        f"> *{op.tipo_e_alinhamento}*",
-        f"> - **{tc('md.aventura.ca')}:** {op.ca}",
-        f"> - **{tc('md.aventura.pv')}:** {op.pv}",
-        f"> - **{tc('md.aventura.deslocamento')}:** {op.deslocamento}",
-        "> ",
-        tc("md.aventura.atributos_cabecalho"),
-        "> | :---: | :---: | :---: | :---: | :---: | :---: |",
-        f"> | {at.forca} | {at.destreza} | {at.constituicao} | {at.inteligencia} | {at.sabedoria} | {at.carisma} |",
-        "> ",
-        f"> - **{tc('md.aventura.pericias')}:** {op.pericias}",
-        f"> - **{tc('md.aventura.sentidos')}:** {op.sentidos}",
-        f"> - **{tc('md.aventura.nd')}:** {op.nd_e_xp}",
-        "> ",
-        f"> **{tc('md.aventura.acoes')}**",
-    ]
-    if op.ataque_multiplo:
-        linhas.append(f"> - **{tc('md.aventura.ataque_multiplo')}:** {op.ataque_multiplo}")
-    linhas.append(f"> - **{tc('md.aventura.ataque_principal')}:** {op.ataque_principal}")
-    if op.habilidade_especial:
-        linhas.append(f"> - **{tc('md.aventura.habilidade_especial')}:** {op.habilidade_especial}")
+    op = adv.oponente_principal
+    linhas += [tc("md.aventura.oponentes") + "\n", tc("md.aventura.vilao", nome=op.nome)]
+    linhas += [f"> {linha}".rstrip() for linha in corpo_da_ficha(op).splitlines()]
     linhas.append("\n---\n")
 
     s1 = adv.sala1
     linhas.append(tc("md.aventura.sala1", titulo=s1.titulo_sala))
     _narracao(linhas, s1.narracao)
-    linhas.append(f"\n- **{tc('md.aventura.ameaca')}:** {s1.ameaca_inicial}\n")
+    linhas.append(f"\n- **{tc('md.aventura.ameaca')}:** {s1.ameaca_inicial}")
+    if s1.inimigos:
+        linhas += [f"- **{tc('encontro.inimigos')}:**"] + _inimigos(s1.inimigos) + [_dificuldade(adv, "sala1")]
+    linhas.append("")
     linhas += [formatar_tabela_d20(s1.teste_d20, tc("md.aventura.rotulo_sala", n=1)), "---\n"]
 
     s2 = adv.sala2
@@ -186,6 +186,9 @@ def aventura_5rooms_para_markdown(adv: ModuloAventura5Rooms) -> str:
     if getattr(s4, "mapa_imagem", None):
         linhas.append(tc("md.aventura.mapa"))
         linhas.append(f"> ![[{s4.mapa_imagem}]]\n")
+    linhas.append(_dificuldade(adv, "sala4"))
+    if s4.capangas:
+        linhas += [f"- **{tc('encontro.capangas', nome=adv.oponente_principal.nome)}:**"] + _inimigos(s4.capangas)
     linhas.append(f"- **{tc('md.aventura.covil')}:** {s4.efeito_ambiental_covil}")
     linhas.append(f"- **{tc('md.aventura.interacao')}:** {s4.interacao_dinamica}\n")
     linhas += [formatar_tabela_d20(s4.teste_d20, tc("md.aventura.rotulo_sala", n=4)), "---\n"]

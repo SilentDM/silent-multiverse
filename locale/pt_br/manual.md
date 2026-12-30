@@ -74,9 +74,9 @@
 - A barra de status mostra palavras, caracteres, linhas e uma estimativa de tokens do arquivo aberto.
 ## Ações de IA (botão ✨ IA ou botão direito no arquivo)
 - ✨ Melhorar com IA: reescreve o arquivo com mais detalhe e coesão, seguindo uma instrução opcional.
-- 🎲 Gerar Aventura 5e: cria uma masmorra de 5 salas a partir do arquivo (gancho, salas, testes, ficha do oponente, tesouro) e uma imagem de mapa de batalha da sala final.
+- 🎲 Gerar Aventura 5e: cria uma masmorra de 5 salas a partir do arquivo (gancho, salas, testes, ficha do oponente, capangas, tesouro) e uma imagem de mapa de batalha da sala final. Informe o nível do grupo e o número de jogadores na Requisição: a IA recebe a tabela de dificuldade por ND pronta, e a aventura mostra o resultado de cada luta, como em "5 monstros de ND 7: encontro Impossível para 4 aventureiros de nível 5". Os graus são Trivial, Fácil, Médio, Difícil, Letal e Impossível (acima do triplo do limite de Letal). Os capangas usam fichas do SRD 5.2, citadas pelo nome em inglês. Depois da IA, o programa confere o ND deles na lista do SRD, ajusta o chefe à tabela de poder (veja abaixo) e muda a quantidade de inimigos para a sala 1 ficar entre Fácil e Médio e o clímax ficar Difícil (ou Letal, se você pedir uma luta letal). Cada mudança aparece no Log de Atividades.
 - 📜 Gerar Testes de Conhecimento: cria testes com faixas de dificuldade baseados no arquivo.
-- ⚔️ Gerar Ficha de Combate: cria (ou refaz) a ficha do NPC ou da criatura no sistema de regras do projeto. No 5e, o programa confere a matemática do SRD (modificadores, proficiência e XP).
+- ⚔️ Gerar Ficha de Combate: cria (ou refaz) a ficha do NPC ou da criatura nas regras de D&D 5e de 2024 (SRD 5.2). A IA escolhe atributos, dados de vida, ataques e poderes; o programa calcula Pontos de Vida, Iniciativa, testes de resistência, perícias, bônus de ataque, dano médio, CDs e proficiência. A força segue a tabela de poder por ND do Mestre: se o atributo de ataque, a CA, os PV, o dano por rodada ou a CD fugirem dela, o programa corrige e mostra no Log de Atividades. Qualquer criatura, de qualquer ND, pode ter um patamar: Elite, Chefe, Lendário ou Épico, com 1 a 4 ações lendárias por rodada, o mesmo número de Resistências Lendárias por dia, mais PV e CA e até 3 reações. Peça no foco, por exemplo: "goblin épico de ND 1". O patamar não muda o ND nem a dificuldade calculada do encontro. As fontes de homebrew ligadas em Opções → Foundry também valem aqui, com o crédito dos autores.
 - 🏛️ Consolidar com o Conselho: envia o arquivo para a página do Conselho.
 - 💬 Perguntar a Silent sobre este arquivo: anexa o documento inteiro ao chat.
 - 🕘 Histórico de Versões: mostra todas as versões anteriores do arquivo e restaura uma com um clique (a atual é guardada antes).
@@ -128,6 +128,7 @@ aliases: [O Rei das Cinzas]
 - O Mestre (chat local e cargos/IDs de Mestre no Discord) vê tudo; os jogadores veem só a lore pública.
 ## Rascunhos
 - A propriedade status: rascunho (ou draft) deixa o arquivo fora do contexto da IA até você terminá-lo. Arquivos vazios e com tags <-- TODO pendentes também ficam de fora.
+- A propriedade contexto: sempre marca o básico da história: o arquivo vai inteiro em todo pedido à IA (o arquivo da raiz com o nome do projeto já conta como básico). Os segredos continuam fora do que os jogadores recebem.
 ## Imagens
 - ![[imagem.png]] mostra retratos e mapas de batalha na visualização e no livro de cenário.
 ## Notas do Mestre
@@ -161,7 +162,8 @@ aliases: [O Rei das Cinzas]
 # 7. AÇÕES
 As ferramentas estão em quatro grupos: Gerar (escrevem ou montam algo novo), Analisar (só leem o projeto e mostram um relatório), Manutenção (deixam o projeto em ordem sem mudar a lore) e Zona de perigo (apagam o que não volta, sempre com confirmação).
 - Expander: procura tags <-- TODO: em todos os arquivos e as preenche com a IA. Um revisor confere o resultado contra a sua lore antes de salvar.
-- Reconstruir Contexto do Mundo: atualiza o que a IA sabe sobre o projeto (também é reconstruído automaticamente a cada 12 horas).
+- Reconstruir Contexto do Mundo: envia de novo o mundo inteiro, usado pela Auditoria de Lore e pelos pedidos que não citam nada do projeto (também é refeito a cada 12 horas). Os outros pedidos leem os arquivos na hora.
+- Contexto por conexões: cada pedido leva inteiros só os arquivos ligados a ele: o básico da história, o que o arquivo cita ([[links]], nomes e aliases), o que cita o arquivo, tags em comum, a mesma pasta (menos na raiz) e, no segundo nível, o que os citados citam. O resto do mundo vai em um resumo curto. No chat e no Discord, a busca parte dos nomes e assuntos da pergunta. O log mostra quanto foi enviado, e logs/ultimo_contexto.md lista cada arquivo e o motivo. Para desligar: Opções → Projeto → Contexto da IA.
 - Auditar Lore do Mundo: procura contradições, buracos na linha do tempo e inconsistências geográficas e mostra um relatório que você pode salvar ou mandar ao WorldBuilder (🌍 Corrigir com o WorldBuilder). Marque Montar o plano de correção no WorldBuilder ao terminar para isso acontecer sozinho; o plano sempre espera a sua revisão.
 - Livro do Cenário: compila todos os arquivos em um HTML com índice e links e o abre no navegador (imprima como PDF se quiser).
 - Analisar Tamanho do Projeto: mostra, por pasta e arquivo, quantos tokens o projeto ocupa no contexto da IA (Mestre e jogadores) e quanto isso representa do limite do provedor.
@@ -202,7 +204,7 @@ As ferramentas estão em quatro grupos: Gerar (escrevem ou montam algo novo), An
 As Opções têm quatro abas. Tudo salva sozinho; um "✓ Salvo" no topo confirma.
 - Geral: idioma, abrir a aba Requisições antes de cada pedido, ícones de ajuda (?), o assistente de início, versão, atualizações e o aviso legal.
 - IA (Gemini): a chave do Gemini, o status do cache e a ordem de uso dos modelos (veja a seção 12).
-- Projeto: Estilo (Gênero, Tom, Clima e Estilo de escrita), Sistema de Regras, palavras secretas e o Expander automático. Estas valem só para o projeto aberto e ficam salvas na pasta dele (.silent_projeto.json); um projeto novo começa com os valores atuais.
+- Projeto: Estilo (Gênero, Tom, Clima e Estilo de escrita), palavras secretas, o Expander automático e o Contexto da IA. Estas valem só para o projeto aberto e ficam salvas na pasta dele (.silent_projeto.json); um projeto novo começa com os valores atuais.
 - Discord: token do bot, IDs de Mestre e as regras por servidor (veja a seção 13).
 - Foundry: a ponte com o Silent Module do Foundry VTT, funcionalidade Silent Nexus (veja Foundry VTT, abaixo).
 - Cache do Gemini: em contas sem faturamento o programa para de tentar o cache e usa o envio do bundle; "Tentar cache de novo" volta a tentar (trocar a chave também).
@@ -264,7 +266,7 @@ As Opções têm quatro abas. Tudo salva sozinho; um "✓ Salvo" no topo confirm
 - Para atualizar: baixe a versão nova e substitua o SilentMultiverse.exe antigo na mesma pasta. Seus projetos, a .silent_data e as credenciais continuam como estão.
 
 # 16. PRIVACIDADE E CUSTOS
-- Seus arquivos ficam no seu computador. Para responder, a IA recebe o texto do seu projeto (o contexto do mundo) e o seu pedido, enviados à API do Gemini do Google.
+- Seus arquivos ficam no seu computador. Para responder, a IA recebe os textos do seu projeto ligados ao pedido (ou o projeto inteiro, na Auditoria de Lore) e o seu pedido, enviados à API do Gemini do Google.
 - No nível gratuito do Gemini, o Google pode usar o conteúdo para melhorar seus produtos. Se o seu cenário for confidencial, use uma chave paga (confira os termos atuais do Google).
 - Os custos de uso, se houver, são entre você e o Google, pela sua própria chave. O programa não tem servidor e não coleta nada.
 - Discord: o bot só lê mensagens nos canais que você permitir e nos canais de conhecimento que você listar.
@@ -313,10 +315,10 @@ As Opções têm quatro abas. Tudo salva sozinho; um "✓ Salvo" no topo confirm
 
 # 20. AVISO LEGAL
 - O Silent Multiverse é uma ferramenta independente e não oficial, feita por fãs. Não é afiliada, endossada, patrocinada nem aprovada pela Wizards of the Coast LLC.
-- Dungeons & Dragons e D&D são marcas da Wizards of the Coast LLC. Tormenta20 é marca da Jambô Editora. Pathfinder é marca da Paizo Inc. Os nomes são usados apenas para indicar compatibilidade de regras.
-- O programa não contém textos de regras nem conteúdo desses jogos. As referências às regras da quinta edição (5e) seguem o System Reference Document 5.1:
-> This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
-- (Tradução: esta obra inclui material do System Reference Document 5.1 da Wizards of the Coast LLC, licenciado sob a Creative Commons Atribuição 4.0 Internacional.)
+- Dungeons & Dragons e D&D são marcas da Wizards of the Coast LLC. Os nomes são usados apenas para indicar compatibilidade de regras.
+- O programa não contém textos de regras nem conteúdo do jogo. As referências às regras da quinta edição (5e) seguem o System Reference Document 5.2:
+> This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+- (Tradução: esta obra inclui material do System Reference Document 5.2 da Wizards of the Coast LLC, licenciado sob a Creative Commons Atribuição 4.0 Internacional.)
 - O conteúdo gerado pela IA é responsabilidade sua: revise antes de publicar e não peça à IA para reproduzir material protegido por direitos autorais.
 - Silent é um personagem original deste programa.
 - O código-fonte do programa é distribuído sob a Licença MIT.

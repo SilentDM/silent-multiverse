@@ -10,6 +10,7 @@ import re
 
 import core.ai_utils as au
 import core.memory as me
+import engine.contexto as contexto
 import engine.project_utils as pu
 from core.i18n import tc
 from core.prompts import carregar_prompt
@@ -110,6 +111,8 @@ def conversar(mensagem: str, anexos=None) -> str:
         system_instruction=instrucoes_chat(),
         temperature=0.6,
         use_world_context=True,
+        foco=contexto.Foco(texto=mensagem, historico="\n".join(
+            [memorias or ""] + [a["conteudo"] for a in anexos if a.get("tipo") != "imagem"])),
         imagens=[{"mime": a["mime"], "dados": a["dados"]} for a in anexos if a.get("tipo") == "imagem"] or None,
     )
     resposta = me.trim_incomplete_sentences(resposta or "")

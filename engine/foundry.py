@@ -17,9 +17,11 @@ from pydantic import BaseModel, Field
 
 import core.ai_utils as au
 import core.propriedades as propriedades
+import engine.contexto as contexto
 import engine.expander as ex
 import engine.homebrew as homebrew
 import engine.project_utils as pu
+import engine.vendedores as vendedores
 from core.i18n import t
 from core.prompts import carregar_prompt
 
@@ -167,8 +169,48 @@ def imagem_do_arquivo(caminho: Path, indice: dict = None):
     return None
 
 
+def _pasta_de_npc(pastas) -> bool:
+    """Uma pasta de NPCs pelo nome, inclusive com complemento (NPCs_Tavernas, Personagens Principais)."""
+    return any(p in PASTAS_DE_NPC or re.split(r"[\s_\-]+", p)[0] in PASTAS_DE_NPC for p in pastas)
+
+
+def _acrescentar_vendedores(itens: list, indice: dict):
+    """
+    Cada dono e ajudante descrito dentro de uma loja vira um NPC da lista ("Lojas/Forja.md#Borin"), para criar
+    a ficha de todos os vendedores de uma vez. Quem já tem arquivo próprio no projeto usa esse arquivo.
+    """
+    por_nome = {Path(i["arquivo"]).stem.lower(): i for i in itens}
+    for loja in [i for i in itens if i["loja"]]:
+        try:
+            texto = caminho_do_arquivo(loja["arquivo"]).read_text(encoding="utf-8", errors="ignore")
+        except (ErroFoundry, OSError):
+            continue
+        nome_loja = Path(loja["arquivo"]).stem
+        for pessoa in vendedores.pessoas(texto):
+            proprio = por_nome.get(pessoa["nome"].lower())
+            if proprio:                            # já tem arquivo: aparece como NPC, sem repetir
+                if not proprio["loja"]:
+                    proprio["npc"] = True
+                    proprio.setdefault("loja_origem", loja["arquivo"])
+                continue
+            imagem = indice.get(pessoa["nome"].lower())
+            itens.append({
+                "arquivo": vendedores.juntar(loja["arquivo"], pessoa["nome"]),
+                "nome": pessoa["nome"],
+                "pasta": f"{loja['pasta']}/{nome_loja}" if loja["pasta"] else nome_loja,
+                "npc": True,
+                "loja": False,
+                "segredo": loja["segredo"],
+                "imagem": imagem.relative_to(_raiz()).as_posix() if imagem else None,
+                "loja_origem": loja["arquivo"],
+            })
+
+
 def listar_arquivos() -> list:
-    """Os arquivos .md do projeto (sem segredos de fora), marcando os que parecem NPCs ou lojas."""
+    """
+    Os arquivos .md do projeto (sem segredos de fora), marcando os que parecem NPCs ou lojas, mais os donos e
+    ajudantes de cada loja como NPCs próprios.
+    """
     itens, indice = [], _indice_imagens()
     for caminho in sorted(_raiz().rglob("*.md")):
         if pu.arquivo_em_pasta_ignorada(caminho):
@@ -185,11 +227,12 @@ def listar_arquivos() -> list:
             "arquivo": relativo,
             "nome": caminho.stem,
             "pasta": caminho.parent.relative_to(_raiz()).as_posix() if caminho.parent != _raiz() else "",
-            "npc": tipo in TIPOS_DE_NPC or bool(pastas & PASTAS_DE_NPC),
+            "npc": tipo in TIPOS_DE_NPC or _pasta_de_npc(pastas),
             "loja": tipo in TIPOS_DE_LOJA,
             "segredo": propriedades.eh_segredo(inicio),
             "imagem": imagem.relative_to(_raiz()).as_posix() if imagem else None,
         })
+    _acrescentar_vendedores(itens, indice)
     return itens
 
 
@@ -207,26 +250,32 @@ def _arquivo_cache(tipo: str, caminho: Path, extra: str = "") -> Path:
     return _pasta_cache() / f"{tipo}_{chave}.json"
 
 
-def _opcoes_homebrew(texto: str) -> str:
-    """O bloco de opções homebrew para o prompt da ficha (vazio sem fontes escolhidas ou sem nada relacionado)."""
-    opcoes = homebrew.candidatos(texto)
-    return carregar_prompt("foundry_homebrew", opcoes=homebrew.texto_para_prompt(opcoes)) if opcoes else ""
-
-
 def _gerar(tipo: str, relativo: str, esquema, prompt: str, forcar: bool) -> dict:
-    caminho = caminho_do_arquivo(relativo)
+    base, pessoa = vendedores.separar(relativo)
+    if tipo != "ficha":
+        pessoa = None                              # uma loja é sempre o arquivo inteiro
+    caminho = caminho_do_arquivo(base if pessoa else relativo)
     # As fontes de homebrew escolhidas entram na chave do cache da ficha: trocá-las gera a ficha de novo
-    cache = _arquivo_cache(tipo, caminho, homebrew.assinatura() if tipo == "ficha" else "")
+    extra = (homebrew.assinatura() if tipo == "ficha" else "") + (f"|{pessoa}" if pessoa else "")
+    cache = _arquivo_cache(tipo, caminho, extra)
     if cache.exists() and not forcar:
         return json.loads(cache.read_text(encoding="utf-8"))
     texto = caminho.read_text(encoding="utf-8", errors="ignore")
     variaveis = {"arquivo": caminho.stem, "conteudo": texto}
+    trecho = texto
+    if pessoa:                                     # um vendedor: a loja inteira é contexto, a ficha é só dele
+        trecho = vendedores.texto_da_pessoa(texto, pessoa)
+        if trecho is None:
+            raise ErroFoundry(t("foundry.erro_pessoa", nome=pessoa, loja=caminho.stem))
+        variaveis = {"arquivo": pessoa,
+                     "conteudo": t("foundry.vendedor_contexto", nome=pessoa, loja=caminho.stem) + "\n\n" + texto}
     if tipo == "ficha":
-        variaveis["homebrew"] = _opcoes_homebrew(texto)
+        variaveis["homebrew"] = homebrew.bloco_para_prompt(trecho)
     resposta = au.ask_ai(
         contents=carregar_prompt(f"foundry_{prompt}_usuario", **variaveis),
         system_instruction=carregar_prompt(f"foundry_{prompt}_sistema"),
-        temperature=0.3, response_schema=esquema, use_world_context=True)
+        temperature=0.3, response_schema=esquema, use_world_context=True,
+        foco=contexto.foco_do_arquivo(caminho, pessoa or ""))
     dados = esquema.model_validate_json(ex.remover_markdown_fences(str(resposta))).model_dump()
     dados["fonte"] = relativo
     cache.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")

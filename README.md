@@ -29,7 +29,7 @@ Available in **English** and **Brazilian Portuguese**: the interface and everyth
 * Auto-save, back/forward history, and protection that **never overwrites a file the AI just changed**.
 
 ### AI tools (Google Gemini)
-* **Expander**: write `<-- TODO: what you want` anywhere and the AI fills the gap using your whole world as context, then a reviewer checks it for consistency before saving.
+* **Expander**: write `<-- TODO: what you want` anywhere and the AI fills the gap using the connected files of your world as context, then a reviewer checks it for consistency before saving.
 * **Three levels of AI requests**: a `<-- TODO:` tag for a small change inside a file, **Improve with AI** to rewrite a whole file, and the **WorldBuilder** to build a whole campaign.
 * **WorldBuilder**: write your idea in a few paragraphs and it works in three steps, with your review in between: a GM-only **Canon** sheet with the official names, facts and secrets (you edit it), a **plan checklist** (you check, uncheck and edit items), then **execution by phases** (world, places, people, monsters, adventures). Secret files stay hidden from players, and an interrupted run continues where it stopped.
 * **Council**: four specialist agents (Architect, Chronicler, the Voice of the NPCs, Tactics & Chaos) discuss a file; you edit their views, and a Supreme Judge writes the final version.
@@ -39,7 +39,9 @@ Available in **English** and **Brazilian Portuguese**: the interface and everyth
 * **Roleplay (Theater of the Mind)**: forge personas for your NPCs from the world context and talk to them in character, with generated portraits.
 * Every file the AI changes is archived first (`_v01`, `_v02`...). Right-click → **Version History** shows every version and restores one with a click.
 * **Requests tab**: before any whole-file request, fine-tune it: style in four axes (**Genre, Tone, Mood, Writing style**), extra guidelines, reference files, rewrite or append, depth, player-facing text, party level, creativity, presets. It opens with the project defaults.
-* **Combat statblocks** for NPCs and monsters in your rules system; in 5e the program checks the SRD math (modifiers, proficiency, XP).
+* **Combat statblocks** for NPCs and monsters using the 2024 D&D 5e rules: the AI picks the ingredients and the program does the math (HP, bonuses, average damage, DCs, proficiency).
+* **Power table and legendary tiers**: creature strength follows a table by CR, and any creature can be Elite, Boss, Legendary or Epic, with legendary actions, even at a low CR.
+* **Balanced encounters**: the AI follows a CR vs. party level table, and the adventure shows the difficulty of each fight (Trivial to Impossible).
 * **GM Notes**: save Silent's ideas and Roleplay testimonies into a secret section of any file. Every AI tool takes them into account, and the **Council** uses testimonies as the NPCs' real voice.
 
 ### Discord bot
@@ -53,7 +55,7 @@ Available in **English** and **Brazilian Portuguese**: the interface and everyth
 ### And also
 * **Sourcebook export**: the whole project as one HTML file with a table of contents and links (print it to PDF).
 * **Project size report**: tokens per folder and file, for both the GM and player contexts.
-* **Backups** to `.zip`, **update check** on startup, tone & mood profiles, and rules-system choice (5e, Tormenta20, Pathfinder 2e or generic).
+* **Backups** to `.zip`, **update check** on startup, and tone & mood profiles.
 * Credentials stored in the **Windows Credential Manager**, never in plain text files.
 * Minimizes to the system tray with low memory use while the bot keeps running.
 
@@ -176,11 +178,11 @@ To check the build on a clean Windows machine, run **Actions → Release → Run
 
 Silent Multiverse is an independent, unofficial fan tool. It is **not affiliated with, endorsed, sponsored or approved by Wizards of the Coast LLC**.
 
-*Dungeons & Dragons* and *D&D* are trademarks of Wizards of the Coast LLC. *Tormenta20* is a trademark of Jambô Editora. *Pathfinder* is a trademark of Paizo Inc. These names are used only to describe rules compatibility. The program contains no rules text or content from these games.
+*Dungeons & Dragons* and *D&D* are trademarks of Wizards of the Coast LLC. These names are used only to describe rules compatibility. The program contains no rules text or content from the game.
 
-References to fifth edition rules (5e) follow the System Reference Document 5.1:
+References to fifth edition rules (5e) follow the System Reference Document 5.2:
 
-> This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+> This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 Content generated by the AI is the user's responsibility. Silent is an original character of this program.
 

@@ -74,9 +74,9 @@
 - The status bar shows words, characters, lines and an estimate of tokens of the open file.
 ## AI actions (✨ AI button or right-click the file)
 - ✨ Improve with AI: rewrites the file with more detail and cohesion, following an optional instruction.
-- 🎲 Generate 5e Adventure: creates a 5-room dungeon from the file (hook, rooms, checks, statblock, treasure) plus a battlemap image of the final room.
+- 🎲 Generate 5e Adventure: creates a 5-room dungeon from the file (hook, rooms, checks, statblock, minions, treasure) plus a battlemap image of the final room. Set the party level and number of players in the Request: the AI gets the CR difficulty table ready, and the adventure shows the result of each fight, as in "5 CR 7 monsters: Impossible encounter for 4 level 5 adventurers". The grades are Trivial, Easy, Medium, Hard, Deadly and Impossible (above three times the Deadly threshold). Minions use SRD 5.2 statblocks, cited by their English name. After the AI, the program checks their CR against the SRD list, adjusts the boss to the power table (see below), and changes the number of enemies so that room 1 is Easy to Medium and the climax is Hard (or Deadly, if you ask for a deadly fight). Every change is shown in the Activity Log.
 - 📜 Generate Lore Checks: creates knowledge checks with difficulty ranges based on the file.
-- ⚔️ Generate Combat Statblock: creates (or redoes) the NPC's or creature's statblock in the project's rules system. In 5e, the program checks the SRD math (modifiers, proficiency and XP).
+- ⚔️ Generate Combat Statblock: creates (or redoes) the NPC's or creature's statblock using the 2024 D&D 5e rules (SRD 5.2). The AI picks abilities, hit dice, attacks and powers; the program computes Hit Points, Initiative, saving throws, skills, attack bonuses, average damage, DCs and proficiency. Strength follows the GM's power table by CR: if the attack ability, AC, HP, damage per round or DC stray from it, the program fixes them and shows it in the Activity Log. Any creature, at any CR, can have a tier: Elite, Boss, Legendary or Epic, with 1 to 4 legendary actions per round, the same number of Legendary Resistances per day, more HP and AC, and up to 3 reactions. Ask for it in the focus, for example: "CR 1 epic goblin". The tier does not change the CR or the calculated encounter difficulty. The homebrew sources enabled in Options → Foundry also apply here, with credit to their authors.
 - 🏛️ Consolidate with the Council: sends the file to the Council page.
 - 💬 Ask Silent about this file: attaches the whole document to the chat.
 - 🕘 Version History: shows every previous version of the file and restores one with a click (the current one is kept first).
@@ -128,6 +128,7 @@ aliases: [The Ash King]
 - The GM (local chat and GM Discord roles/IDs) sees everything; players only see public lore.
 ## Drafts
 - The property status: draft (or rascunho) keeps the file out of the AI context until you finish it. Empty files and files with pending <-- TODO tags are also left out.
+- The property context: always marks the basics of the story: the file goes complete in every AI request (the root file named after the project already counts as basic). Secrets still stay out of what players receive.
 ## Images
 - ![[image.png]] shows portraits and battlemaps in the preview and in the sourcebook.
 ## GM Notes
@@ -161,7 +162,8 @@ aliases: [The Ash King]
 # 7. ACTIONS
 The tools are in four groups: Generate (write or build something new), Analyze (only read the project and show a report), Maintenance (keep the project in order without changing the lore) and Danger zone (erase what can't be recovered, always with a confirmation).
 - Expander: looks for <-- TODO: tags in every file and fills them with the AI. A reviewer checks the result against your lore before it is saved.
-- Rebuild World Context: refreshes what the AI knows about the project (it is also rebuilt automatically every 12 hours).
+- Rebuild World Context: sends the whole world again, used by the Lore Audit and by requests that mention nothing from the project (it is also rebuilt every 12 hours). Other requests read the files on the spot.
+- Context by connections: each request takes complete only the files connected to it: the basics of the story, what the file mentions ([[links]], names and aliases), what mentions the file, shared tags, the same folder (except the root) and, on the second level, what the mentioned files mention. The rest of the world goes as a short summary. In the chat and on Discord, the search starts from the names and subjects of the question. The log shows how much was sent, and logs/ultimo_contexto.md lists each file and why. To turn it off: Options → Project → AI context.
 - Audit World Lore: looks for contradictions, timeline gaps and geographic inconsistencies and shows a report you can save or send to the WorldBuilder (🌍 Fix with the WorldBuilder). Check Build the correction plan in the WorldBuilder when done to make it automatic; the plan always waits for your review.
 - Sourcebook: compiles every file into an HTML with a table of contents and links, and opens it in the browser (print it as PDF if you like).
 - Analyze Project Size: shows, per folder and file, how many tokens the project takes in the AI context (GM and players) and how much of the provider's limit that is.
@@ -202,7 +204,7 @@ The tools are in four groups: Generate (write or build something new), Analyze (
 Options has four tabs. Everything saves by itself; a "✓ Saved" at the top confirms it.
 - General: language, opening the Requests tab before each request, help icons (?), the setup assistant, version, updates and the legal notice.
 - AI (Gemini): the Gemini key, the cache status and the order in which models are used (see section 12).
-- Project: Style (Genre, Tone, Mood and Writing style), Rules System, secret words and the auto-Expander. These apply only to the open project and are saved inside its folder (.silent_projeto.json); a new project starts with the current values.
+- Project: Style (Genre, Tone, Mood and Writing style), secret words, the auto-Expander and the AI context. These apply only to the open project and are saved inside its folder (.silent_projeto.json); a new project starts with the current values.
 - Discord: bot token, GM IDs and the rules per server (see section 13).
 - Foundry: the bridge to Foundry VTT's Silent Module, Silent Nexus feature (see Foundry VTT, below).
 - Gemini cache: on accounts without billing the program stops trying the cache and uploads the bundle instead; "Try caching again" retries (so does changing the key).
@@ -265,7 +267,7 @@ Options has four tabs. Everything saves by itself; a "✓ Saved" at the top conf
 - To update: download the new version and replace the old SilentMultiverse.exe in the same folder. Your projects, .silent_data and credentials stay as they are.
 
 # 16. PRIVACY & COSTS
-- Your files stay on your computer. To answer, the AI receives the text of your project (the world context) and your request, sent to Google's Gemini API.
+- Your files stay on your computer. To answer, the AI receives the texts of your project connected to the request (or the whole project, in the Lore Audit) and your request, sent to Google's Gemini API.
 - On Gemini's free tier, Google may use the content to improve its products. If your setting is confidential, use a paid key (check Google's current terms).
 - Usage costs, if any, are between you and Google, under your own key. The program has no server and collects nothing.
 - Discord: the bot only reads messages in the channels you allow and the knowledge channels you list.
@@ -314,9 +316,9 @@ Options has four tabs. Everything saves by itself; a "✓ Saved" at the top conf
 
 # 20. LEGAL NOTICE
 - Silent Multiverse is an independent, unofficial fan tool. It is not affiliated with, endorsed, sponsored or approved by Wizards of the Coast LLC.
-- Dungeons & Dragons and D&D are trademarks of Wizards of the Coast LLC. Tormenta20 is a trademark of Jambô Editora. Pathfinder is a trademark of Paizo Inc. Names are used only to identify rules compatibility.
-- The program contains no rules text or content from these games. References to fifth edition rules (5e) follow the System Reference Document 5.1:
-> This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+- Dungeons & Dragons and D&D are trademarks of Wizards of the Coast LLC. Names are used only to identify rules compatibility.
+- The program contains no rules text or content from the game. References to fifth edition rules (5e) follow the System Reference Document 5.2:
+> This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Content generated by the AI is your responsibility: review it before publishing, and don't ask the AI to reproduce copyrighted material.
 - Silent is an original character of this program.
 - The program's source code is released under the MIT License.

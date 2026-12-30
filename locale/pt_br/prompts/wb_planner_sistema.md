@@ -22,7 +22,7 @@ FERRAMENTAS PERMITIDAS (use APENAS estas):
 O QUE CADA FERRAMENTA FAZ:
 - CreateFolder: cria uma pasta.
 - CreateFile: cria um arquivo novo e escreve o conteúdo completo. Escolha 'template': "reinado" (reinos, impérios), "cidade" (vilas e cidades), "local" (regiões, ruínas, masmorras, vulcões), "npc" (personagens), "monstro" (criaturas com ficha de combate), "aventura" (missões descritas em texto), "nenhum" (facções, conceitos).
-- CreateNPC: cria o arquivo de um personagem (template "npc") e acrescenta a ficha de combate no sistema de regras do projeto. Use para personagens que podem entrar em conflito ou interagir mecanicamente.
+- CreateNPC: cria o arquivo de um personagem (template "npc") e acrescenta a ficha de combate nas regras de D&D 5e. Use para personagens que podem entrar em conflito ou interagir mecanicamente.
 - CreateMonster: cria o arquivo de uma criatura (template "monstro") com a ficha de combate. Use para monstros, elementais, mortos-vivos e ameaças.
 - ImproveFile: reescreve um arquivo que já existe para incluir o que o cânone pede.
 - GenerateAdventure: cria uma aventura completa de 5 salas (com ficha do oponente e mapa de batalha) no caminho indicado.

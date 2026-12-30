@@ -21,26 +21,30 @@ challenge:
 
 ## ⚔️ Combat Statblock
 - **Armor Class:** [value] ([armor type])
+- **Initiative:** [bonus] ([10 + bonus])
 - **Hit Points:** [value] ([hit dice])
 - **Speed:** [e.g. 30 ft., fly 60 ft.]
 
-| STR | DEX | CON | INT | WIS | CHA |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| | STR | DEX | CON | INT | WIS | CHA |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Score** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| **Save** | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
-- **Saving Throws:** [e.g. Con +5]
 - **Skills:** [e.g. Perception +4]
 - **Resistances / Immunities:** [ ]
 - **Senses:** [e.g. darkvision 60 ft., passive Perception 14]
 - **Languages:** [ ]
-- **Challenge:** [CR] ([XP])
+- **Challenge:** [CR] — Proficiency Bonus [ ]
 
 ### Traits
 - **[Trait name].** [Description.]
 
 ### Actions
-- **[Attack name].** [Melee/Ranged attack]: +[bonus] to hit, reach [ ], one target. *Hit:* [damage] ([dice]) [type] damage.
-- **[Special ability].** [Description, saving throw DC and effect.]
+- **[Attack name].** *[Melee/Ranged] Attack Roll:* +[bonus], reach/range [ ]. *Hit:* [average] ([dice]) [type] damage.
+- **[Special ability].** *[Ability] Saving Throw:* DC [ ], [who is affected]. *Failure:* [effect]. *Success:* [effect].
+
+### Bonus Actions and Reactions
+- **[Name].** [Trigger and effect.]
 
 ## 🤫 Secrets
 - [What only the GM knows: origin, hidden weakness, who controls it]

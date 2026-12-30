@@ -24,13 +24,13 @@ CONFIG_PADRAO_DISCORD = {
 DEFAULT_SETTINGS = {
     "idioma": "pt_br",                 # Idioma da interface e das chamadas de IA (pt_br | en_us)
     "auto_expander": False,
+    "contexto_por_conexoes": True,     # IA recebe só os arquivos ligados ao pedido + resumo do resto (engine/contexto.py)
     "verificar_atualizacoes": True,    # Procura versão nova no GitHub ao abrir o programa
     "discord_bot_ligado": True,        # O bot do Discord responde enquanto o programa está aberto (Opções → Discord)
     "wb_allow_create_folder": True,
     "wb_allow_create_file": True,
     "wb_allow_improve_file": True,
     "tom_clima_perfil": "dark_fantasy",
-    "rpg_sistema_ativo": "dnd5e",
     "ai_provider_ativo": "Gemini",
     "servidores_descobertos": [],
     "servidores": {},                  # ID_SERVIDOR: { config_especifica }
@@ -52,7 +52,7 @@ PROVEDORES_IA = {
 # Um projeto sem esse arquivo usa os valores globais, que viram dele no primeiro salvamento.
 ARQUIVO_PROJETO = ".silent_projeto.json"
 CHAVES_DO_PROJETO = ("estilo_genero", "estilo_tom", "estilo_clima", "estilo_escrita", "tom_clima_perfil",
-                     "rpg_sistema_ativo", "termos_secretos", "auto_expander")
+                     "termos_secretos", "auto_expander", "contexto_por_conexoes")
 
 
 def _arquivo_do_projeto():
